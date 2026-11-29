@@ -22,8 +22,9 @@
         <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
         <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
     </span>
-    {{- with site.GetPage "/impressum" }}{{ print " · " }}<span><a href="{{ .RelPermalink }}">{{ .Title }}</a></span>{{ end }}
-    {{- with site.GetPage "/privacy" }}{{ print " · " }}<span><a href="{{ .RelPermalink }}">{{ .Title }}</a></span>{{ end }}
+    {{- /* English only: the Persian site links to the English pages. */ -}}
+    {{- with site.Sites.Default.GetPage "/impressum" }}{{ print " · " }}<span><a href="{{ .RelPermalink }}">{{ .Title }}</a></span>{{ end }}
+    {{- with site.Sites.Default.GetPage "/privacy" }}{{ print " · " }}<span><a href="{{ .RelPermalink }}">{{ .Title }}</a></span>{{ end }}
 </footer>
 {{- end }}
 
