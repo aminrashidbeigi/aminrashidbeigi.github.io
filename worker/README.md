@@ -59,7 +59,23 @@ the session's front matter (both `index.md` and `index.fa.md`):
 calendarevent: 9pv35tq6vu0ca8k24irkhdlfjk
 ```
 
-and is published in `/table-talks/index.json`. A confirmed applicant is added as a guest
+and is published in `/table-talks/index.json`. The event is in English, whatever the session's
+language, and follows this template (18:30–19:30 Europe/Berlin unless the session says
+otherwise; no "free" in it):
+
+```text
+Title: Table talk: <the session's English title>
+
+An online table talk in <Persian|English>: one question, eight people, sixty minutes.
+
+Cameras on. Nothing is recorded, and what is said stays in the room.
+
+If you can't make it, let me know in advance (just reply to this email) so your seat can go to someone on the waitlist.
+
+Details: https://aminrb.me/table-talks/<slug>/
+```
+
+Create it before the session page is published, so the first applicants are invited. A confirmed applicant is added as a guest
 (`sendUpdates=all`, so Google sends the invitation). The bot's buttons keep the guest list in
 line: **Confirm** adds them, **Move to waitlist** and **Decline** remove them (Google sends a
 cancellation). Once the session has started nothing changes, so marking a no-show sends no
