@@ -120,7 +120,10 @@ Everything is a tap, starting from **Table talks** (or `/apps`), and redraws the
 The `/` menu (apps, status, help) is set for Amin's chat whenever the help message is sent.
 
 This Worker reads and updates the `aminrb-table-talks` database through the `TALKS_DB` binding;
-the code is in `src/applications.ts`.
+the code is in `src/applications.ts`. Confirm adds the person to the session's Google Calendar
+event and Move to waitlist or Decline removes them (`src/calendar.ts`, set up as described in
+`worker/README.md`); the tap's note says whether the invite changed. This needs the optional
+secrets `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REFRESH_TOKEN`.
 
 ## Limits worth knowing
 

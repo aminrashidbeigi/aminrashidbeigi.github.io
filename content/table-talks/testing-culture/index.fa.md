@@ -12,6 +12,7 @@ seats: 7
 track: technical
 status: open                             # open | full | done
 guest: ""                                # optional named guest
+calendarevent: 9pv35tq6vu0ca8k24irkhdlfjk   # Google Calendar event; confirmed applicants are invited to it
 ---
 
 <!-- TODO(amin): review wording -->

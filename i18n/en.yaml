@@ -92,7 +92,7 @@
   translation: "Back to table talks"
 
 - id: thanks_applied
-  translation: "Thanks, your seat is confirmed. You will hear from me at least five days before the session."
+  translation: "Thanks, your seat is confirmed. A calendar invitation with the date and the Google Meet link is on its way to your email."
 
 - id: thanks_waitlist
   translation: "You are on the waitlist. If a seat opens I will contact you, and you get first refusal on the next session on a similar topic."

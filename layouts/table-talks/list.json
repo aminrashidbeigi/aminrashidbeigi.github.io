@@ -8,6 +8,7 @@
   "seats" .Params.seats
   "status" .Params.status
   "eventstart" ((time.AsTime .Params.eventstart).Format "2006-01-02T15:04:05Z07:00")
+  "calendarevent" .Params.calendarevent
 ) }}
 {{- end }}
 {{- end }}

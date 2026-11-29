@@ -24,6 +24,10 @@ export interface Env {
   WEBHOOK_SECRET: string;
   OWNER_ID: string; // Amin's Telegram user id; questions go to this private chat
   GITHUB_TOKEN: string;
+  // Optional: Google OAuth for table talk calendar invites (see applications.ts and calendar.ts)
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  GOOGLE_REFRESH_TOKEN?: string;
 }
 
 interface Chat {
@@ -352,6 +356,7 @@ async function applicationButton(env: Env, query: CallbackQuery): Promise<void> 
       query.message?.message_id,
       query.data,
       env.SITE_ORIGIN,
+      env,
     );
   }
   await tg(env, "answerCallbackQuery", { callback_query_id: query.id, text: note });

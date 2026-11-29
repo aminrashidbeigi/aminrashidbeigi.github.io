@@ -1,7 +1,10 @@
 // Table talk applications in the bot, navigated with buttons: /apps (or the "Table talks" key)
 // shows one button per session, a session shows one button per person, and a person's card has
 // buttons that change their state. New-application alerts are the same card. Applications live in the aminrb-table-talks database (written by worker/),
-// bound here as TALKS_DB. worker/ imports card() so its alerts match.
+// bound here as TALKS_DB. worker/ imports card() so its alerts match. A state change also
+// invites a person to, or removes them from, the session's calendar event (see calendar.ts).
+
+import { syncInvite, type Google, type Session } from "./calendar";
 
 export type State = "applied" | "confirmed" | "waitlist" | "declined" | "no_show";
 
@@ -162,12 +165,13 @@ async function sessionApps(db: Db, talk: string): Promise<Application[]> {
   return results;
 }
 
-// Seats per session from the site's list; undefined when the site cannot be reached.
-async function seatsFor(siteOrigin: string, talk: string): Promise<number | undefined> {
+// A session from the site's list (seats, start, calendar event); undefined when the site cannot
+// be reached. Both language copies carry the same front matter.
+async function sessionFor(siteOrigin: string, talk: string): Promise<Session | undefined> {
   try {
     const response = await fetch(`${siteOrigin}/table-talks/index.json`);
-    const talks = (await response.json()) as { slug: string; seats: number }[];
-    return talks.find((t) => t.slug === talk)?.seats;
+    const talks = (await response.json()) as Session[];
+    return talks.find((t) => t.slug === talk && t.calendarevent) ?? talks.find((t) => t.slug === talk);
   } catch {
     return undefined;
   }
@@ -182,7 +186,7 @@ async function sessions(db: Db): Promise<Reply> {
 }
 
 async function sessionList(db: Db, talk: string, siteOrigin: string): Promise<Reply> {
-  return list(talk, await sessionApps(db, talk), await seatsFor(siteOrigin, talk));
+  return list(talk, await sessionApps(db, talk), (await sessionFor(siteOrigin, talk))?.seats);
 }
 
 // /apps and /apps <slug>.
@@ -199,6 +203,7 @@ export async function press(
   messageId: number | undefined,
   data: string | undefined,
   siteOrigin: string,
+  google: Google = {},
 ): Promise<string> {
   const parsed = parseCallback(data);
   if (!parsed) return "Unknown button.";
@@ -232,6 +237,7 @@ export async function press(
     .first<Application>();
   if (!app) return "That application no longer exists.";
 
+  const invite = await syncInvite(google, await sessionFor(siteOrigin, app.talk), app.email, app.state === "confirmed");
   await redraw(parsed.view === "l" ? await sessionList(db, app.talk, siteOrigin) : card(app));
-  return `${app.name || app.email}: ${app.state.replace("_", "-")}`;
+  return [`${app.name || app.email}: ${app.state.replace("_", "-")}`, invite].filter(Boolean).join(" · ");
 }

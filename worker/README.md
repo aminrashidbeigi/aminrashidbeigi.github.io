@@ -5,7 +5,9 @@ table talk pages (email required; name, role, where they work and years of exper
 optional), stores applications in D1 and sends Amin a private Telegram
 message for each one. Applicants are confirmed automatically until the
 session's `seats` are taken (7, plus Amin makes eight), and everyone after
-that goes to the waitlist. It never emails or messages applicants and stores
+that goes to the waitlist. Confirmed applicants are added as guests to the
+session's Google Calendar event, so Google emails them the invitation with the
+date and the Meet link; the Worker sends nothing else to applicants and stores
 no IP addresses.
 
 | Route | What it does |
@@ -47,6 +49,36 @@ The site posts to `params.applyEndpoint` in `config/_default/config.yml`
 address, set `workers_dev: true`, drop `routes`, and point `applyEndpoint` at
 that address.
 
+### Calendar invites
+
+Each session has one event on Amin's Google Calendar (a.rashidbeigi@gmail.com) with a
+Google Meet link, with guests unable to see each other or invite others. Its ID goes in
+the session's front matter (both `index.md` and `index.fa.md`):
+
+```yaml
+calendarevent: 9pv35tq6vu0ca8k24irkhdlfjk
+```
+
+and is published in `/table-talks/index.json`. A confirmed applicant is added as a guest
+(`sendUpdates=all`, so Google sends the invitation). The bot's buttons keep the guest list in
+line: **Confirm** adds them, **Move to waitlist** and **Decline** remove them (Google sends a
+cancellation). Once the session has started nothing changes, so marking a no-show sends no
+email. Amin's Telegram alert says "calendar invite sent", or why it failed. The shared code is
+`telegram-sync/src/calendar.ts`.
+
+Access is an OAuth client in the Google Cloud project `aminrb-table-talks` (app "aminrb table
+talks", in production and unverified, which is fine since only Amin's account signs in). Both
+this Worker and telegram-sync have `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and
+`GOOGLE_REFRESH_TOKEN`. Without them nobody is invited and everything else works. If Google
+ever revokes the refresh token, get a new one and store it in both Workers:
+
+```sh
+node scripts/google-token.mjs client.json token.txt   # client.json: {"client_id", "client_secret"}
+npx wrangler secret put GOOGLE_REFRESH_TOKEN < token.txt
+(cd ../telegram-sync && npx wrangler secret put GOOGLE_REFRESH_TOKEN < ../worker/token.txt)
+rm token.txt
+```
+
 ### Optional: Turnstile
 
 Off by default. To turn it on, create a Turnstile widget for `aminrb.me` in the
@@ -78,7 +110,8 @@ from a terminal.
      "SELECT id, email, name, role, workplace, experience, state FROM applications WHERE talk = '<slug>' ORDER BY created_at"
    ```
 
-2. The first seven are confirmed automatically; email them yourself. To move someone by hand:
+2. The first seven are confirmed automatically and get the calendar invitation. To move someone
+   by hand (this skips the calendar; use the bot's buttons to keep invites in line):
 
    ```sh
    npx wrangler d1 execute DB --remote --command \

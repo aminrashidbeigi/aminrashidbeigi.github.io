@@ -1,12 +1,14 @@
 // Table talk applications for aminrb.me.
 //
 // POST /apply   stores an application in D1 and notifies Amin on Telegram. Applicants are
-//               confirmed until the session's seats are taken, then waitlisted.
+//               confirmed until the session's seats are taken, then waitlisted. A confirmed
+//               applicant is invited to the session's Google Calendar event.
 // GET  /seats   returns { confirmed, waitlist } for one session
 //
 // Routed at aminrb.me/api/*, so a leading /api is stripped from the path.
 
 import { card } from "../../telegram-sync/src/applications";
+import { syncInvite } from "../../telegram-sync/src/calendar";
 import { isSlug, parseLang, validate, type Application, type Lang } from "./validate";
 
 export interface Env {
@@ -16,6 +18,10 @@ export interface Env {
   TELEGRAM_CHAT_ID?: string;
   // Optional. When set, the form must carry a valid Turnstile token.
   TURNSTILE_SECRET?: string;
+  // Optional. Google OAuth for calendar invites; without them nobody is invited.
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  GOOGLE_REFRESH_TOKEN?: string;
 }
 
 interface Talk {
@@ -24,6 +30,7 @@ interface Talk {
   seats: number;
   status: "open" | "full" | "done";
   eventstart: string;
+  calendarevent?: string | null; // Google Calendar event that confirmed applicants are invited to
 }
 
 type State = "confirmed" | "waitlist";
@@ -112,7 +119,7 @@ async function apply(request: Request, env: Env, ctx: ExecutionContext): Promise
     .first<{ id: number; state: State }>();
   if (!row) return redirect(talkPath(env, app.lang, app.talk, "1"));
 
-  ctx.waitUntil(notify(env, app, row.id, row.state).catch(() => {}));
+  ctx.waitUntil(afterApply(env, app, row.id, row.state, copies.find((t) => t.calendarevent) ?? copies[0]));
 
   return redirect(thanksPath(env, app.lang, row.state));
 }
@@ -162,12 +169,19 @@ async function loadTalks(env: Env): Promise<Talk[]> {
   return (await response.json()) as Talk[];
 }
 
+// Invites a confirmed applicant, then tells Amin, including whether the invite went out.
+async function afterApply(env: Env, app: Application, id: number, state: State, talk: Talk): Promise<void> {
+  const invite = state === "confirmed" ? await syncInvite(env, talk, app.email, true) : "";
+  await notify(env, app, id, state, invite).catch(() => {});
+}
+
 // One private message to Amin, with buttons to confirm, waitlist or decline. The buttons are
 // handled by the telegram-sync Worker, which receives the bot's updates. The bot never contacts
-// applicants or posts in the channel.
-async function notify(env: Env, app: Application, id: number, state: State): Promise<void> {
+// applicants or posts in the channel; Google sends them the calendar invitation.
+async function notify(env: Env, app: Application, id: number, state: State, invite: string): Promise<void> {
   if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return;
   const message = card({ ...app, id, state });
+  if (invite) message.text += `\n${invite}`;
   await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
