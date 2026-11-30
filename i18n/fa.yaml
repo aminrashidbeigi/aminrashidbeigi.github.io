@@ -25,8 +25,14 @@
 - id: seats
   translation: "صندلی"
 
-- id: seats_taken
-  translation: "%n از %s صندلی پر شده"
+- id: seats_left
+  translation: "%n صندلی خالی"
+
+- id: seats_left_one
+  translation: "%n صندلی خالی"
+
+- id: seats_none
+  translation: "صندلی خالی نمانده"
 
 - id: seats_waitlist
   translation: "%n نفر در لیست انتظار"

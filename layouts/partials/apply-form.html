@@ -44,8 +44,9 @@
     fetch(seats.dataset.endpoint).then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
       if (typeof d.confirmed !== "number") return;
       var num = function (n) { return seats.dataset.lang === "fa" ? n.toLocaleString("fa-IR") : String(n); };
-      // "7 of 7 seats taken · 2 on the waitlist" replaces the static "7 seats".
-      seats.textContent = seats.dataset.template.replace("%n", num(d.confirmed)).replace("%s", num(Number(seats.dataset.seats)));
+      // "5 seats left" (or "No seats left · 2 on the waitlist") replaces the static "7 seats".
+      var left = Math.max(0, Number(seats.dataset.seats) - d.confirmed);
+      seats.textContent = left === 0 ? seats.dataset.none : (left === 1 ? seats.dataset.single : seats.dataset.template).replace("%n", num(left));
       if (d.waitlist > 0) {
         var waiting = document.createElement("span");
         waiting.className = "talk-seats-waitlist";
