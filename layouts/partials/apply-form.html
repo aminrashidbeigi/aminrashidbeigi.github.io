@@ -44,7 +44,7 @@
     fetch(seats.dataset.endpoint).then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
       if (typeof d.confirmed !== "number") return;
       var num = function (n) { return seats.dataset.lang === "fa" ? n.toLocaleString("fa-IR") : String(n); };
-      // "5 seats left" (or "No seats left · 2 on the waitlist") replaces the static "7 seats".
+      // "5 seats left" (or "No seats left · 2 on the waitlist · Join the waitlist") replaces the static "7 seats".
       var left = Math.max(0, Number(seats.dataset.seats) - d.confirmed);
       seats.textContent = left === 0 ? seats.dataset.none : (left === 1 ? seats.dataset.single : seats.dataset.template).replace("%n", num(left));
       if (d.waitlist > 0) {
@@ -52,6 +52,14 @@
         waiting.className = "talk-seats-waitlist";
         waiting.textContent = seats.dataset.waitlist.replace("%n", num(d.waitlist));
         seats.appendChild(waiting);
+      }
+      // Full: point people to the form, since the waitlist is easy to miss.
+      if (left === 0) {
+        var join = document.createElement("a");
+        join.className = "talk-seats-join";
+        join.href = "#apply";
+        join.textContent = seats.dataset.join;
+        seats.appendChild(join);
       }
       document.querySelector(".talk-seats-total").hidden = true;
       seats.hidden = false;

@@ -199,8 +199,10 @@
     color: var(--secondary);
 }
 
-.talk-seats-waitlist::before {
+.talk-seats-waitlist::before,
+.talk-seats-join::before {
     content: " · ";
+    color: var(--secondary);
 }
 
 .talk-rules {

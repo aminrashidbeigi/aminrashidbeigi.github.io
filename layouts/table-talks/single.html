@@ -19,7 +19,7 @@
             data-endpoint="{{ site.Params.applyEndpoint }}/seats?talk={{ .File.ContentBaseName }}"
             data-seats="{{ .Params.seats }}" data-template="{{ i18n "seats_left" }}"
             data-single="{{ i18n "seats_left_one" }}" data-none="{{ i18n "seats_none" }}"
-            data-waitlist="{{ i18n "seats_waitlist" }}" data-lang="{{ .Lang }}"></span>
+            data-waitlist="{{ i18n "seats_waitlist" }}" data-join="{{ i18n "apply_waitlist_submit" }}" data-lang="{{ .Lang }}"></span>
           {{- end }}
         </dd>
       </div>
