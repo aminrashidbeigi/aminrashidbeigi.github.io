@@ -110,6 +110,10 @@ params:
   mainSections: [posts]
   # Cloudflare Worker that stores table talk applications (see worker/README.md).
   applyEndpoint: "https://aminrb.me/api"
+  # When the table talk feedback form is open; keep in line with FEEDBACK_OPENS_HOURS and
+  # FEEDBACK_DAYS in worker/wrangler.jsonc.
+  feedbackOpensHours: 3
+  feedbackDays: 7
   # Set to a Turnstile site key to add a Turnstile check to the application form.
   turnstileSiteKey: ""
 

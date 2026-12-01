@@ -11,7 +11,7 @@
   "vars": {
     "SITE_ORIGIN": "https://aminrb.me",
     // The feedback form accepts answers from this many hours before a session until this many
-    // days after it.
+    // days after it. Keep in line with feedbackOpensHours and feedbackDays in the site config.
     "FEEDBACK_OPENS_HOURS": "3",
     "FEEDBACK_DAYS": "7"
   },

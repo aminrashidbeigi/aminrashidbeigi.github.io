@@ -168,6 +168,11 @@ https://aminrb.me/fa/table-talks/feedback/?talk=<slug>   # Persian session
 https://aminrb.me/table-talks/feedback/?talk=<slug>      # English session
 ```
 
+Without `?talk=`, the page lists the sessions whose feedback has opened, newest first: a card
+goes to the form while feedback is open and to the session page once it has closed. The site
+reads the window from `feedbackOpensHours` and `feedbackDays` in `config/_default/config.yml`;
+keep those in line with the Worker's.
+
 It is anonymous (no name, email, IP address or time of day, only the date) and every question
 is optional: how useful it was (1-5), a takeaway or something they learned, whether that
 takeaway may be shared without a name in the public summary, what was good and what to change,

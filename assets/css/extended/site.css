@@ -386,6 +386,17 @@
 }
 
 /* The theme's reset makes every section display: block, which beats the hidden attribute. */
-.feedback[hidden] {
+.feedback[hidden],
+.feedback-talk[hidden] {
     display: none;
+}
+
+.feedback-list {
+    margin-top: var(--gap);
+}
+
+.feedback-list-intro,
+.feedback-list-empty {
+    margin-bottom: var(--gap);
+    color: var(--secondary);
 }

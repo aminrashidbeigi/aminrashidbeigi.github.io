@@ -172,8 +172,17 @@
 - id: book_intro_cal
   translation: "باز کردن صفحهٔ رزرو"
 
-- id: feedback_which
+- id: feedback_pick
   translation: "در کدوم جلسه بودی؟"
+
+- id: feedback_none
+  translation: "هنوز میزگردی برگزار نشده. فرم بازخورد هر جلسه چند ساعت قبل از شروعش باز می‌شه."
+
+- id: feedback_open
+  translation: "ثبت بازخورد"
+
+- id: feedback_closed
+  translation: "بازخورد بسته شده"
 
 - id: feedback_rating
   translation: "چقدر برات مفید بود؟"

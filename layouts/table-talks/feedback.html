@@ -1,6 +1,8 @@
 {{- define "main" }}
-{{- /* Anonymous feedback after a session: /table-talks/feedback/?talk=<slug>. Posts to the Worker. */ -}}
-{{- $talks := where .CurrentSection.RegularPages "Params.eventstart" "!=" nil }}
+{{- /* Anonymous feedback after a session: /table-talks/feedback/?talk=<slug>. Posts to the Worker.
+     Without a session in the link it lists the sessions whose feedback has opened. Which ones
+     those are depends on the time, not the build, so the script picks them. */ -}}
+{{- $talks := sort (partial "talk-sessions.html" .) "Params.eventstart" "desc" }}
 <article class="post-single">
   <header class="post-header">
     <h1 class="post-title">{{ .Title }}</h1>
@@ -12,19 +14,30 @@
   </header>
   <div class="post-content">
     <p class="feedback-sent" hidden>{{ i18n "feedback_sent" }}</p>
-    <section class="apply feedback">
+  </div>
+  <div class="feedback-list" hidden>
+    <p class="feedback-list-intro">{{ i18n "feedback_pick" }}</p>
+    <p class="feedback-list-empty" hidden>{{ i18n "feedback_none" }}</p>
+    {{- range $talks }}
+    <article class="post-entry feedback-talk" hidden
+      data-talk="{{ .File.ContentBaseName }}" data-title="{{ .Title }}"
+      data-start="{{ (time.AsTime .Params.eventstart).Unix }}">
+      <header class="entry-header">
+        <span class="label" data-open="{{ i18n "feedback_open" }}" data-closed="{{ i18n "feedback_closed" }}"></span>
+        <h2>{{ .Title }}</h2>
+      </header>
+      <footer class="entry-footer">{{ partial "talk-when.html" . }}</footer>
+      <a class="entry-link" aria-label="{{ .Title | plainify }}" href="{{ .RelPermalink }}"></a>
+    </article>
+    {{- end }}
+  </div>
+  <div class="post-content">
+    <section class="apply feedback" hidden>
       <p class="apply-error" role="alert" hidden
         data-invalid="{{ i18n "feedback_error" }}" data-closed="{{ i18n "feedback_error_closed" }}"></p>
       <form action="{{ site.Params.applyEndpoint }}/feedback" method="post" class="apply-form">
         <input type="hidden" name="lang" value="{{ .Lang }}">
-        <label class="feedback-pick"><span>{{ i18n "feedback_which" }}</span>
-          <select name="talk" required>
-            <option value="">{{ i18n "apply_choose" }}</option>
-            {{- range $talks.ByParam "eventstart" | collections.Reverse }}
-            <option value="{{ .File.ContentBaseName }}">{{ .Title }}</option>
-            {{- end }}
-          </select>
-        </label>
+        <input type="hidden" name="talk">
         <fieldset class="feedback-rating">
           <legend>{{ i18n "feedback_rating" }}</legend>
           <div>
@@ -51,28 +64,50 @@
 <script>
   (function () {
     var params = new URLSearchParams(location.search);
+    var slug = params.get("talk");
     // The other language's form, for the same session: the link under the title and the header's switch.
     var other = document.querySelector(".post-meta .i18n_list a");
     if (other) {
-      var target = other.getAttribute("href") + (params.get("talk") ? "?talk=" + encodeURIComponent(params.get("talk")) : "");
+      var target = other.getAttribute("href") + (slug ? "?talk=" + encodeURIComponent(slug) : "");
       other.href = target;
       document.querySelectorAll(".lang-switch a").forEach(function (a) { a.href = target; });
     }
-    var select = document.querySelector(".feedback select[name=talk]");
-    var option = select && Array.prototype.find.call(select.options, function (o) { return o.value && o.value === params.get("talk"); });
-    // A link for one session: show its title and hide the picker.
-    if (option) {
-      select.value = option.value;
-      document.querySelector(".feedback-pick").hidden = true;
-      var session = document.querySelector(".feedback-session");
-      session.textContent = option.textContent;
-      session.hidden = false;
+
+    // Feedback opens 3 hours before a session and closes 7 days after (as in the Worker).
+    var now = Date.now() / 1000;
+    var opensBefore = {{ site.Params.feedbackOpensHours | default 3 }} * 3600;
+    var openFor = {{ site.Params.feedbackDays | default 7 }} * 86400;
+    var cards = Array.prototype.slice.call(document.querySelectorAll(".feedback-talk"));
+    var chosen = cards.filter(function (c) { return c.dataset.talk === slug; })[0];
+
+    // No session in the link: list the sessions whose feedback has opened, newest first.
+    if (!chosen) {
+      var shown = 0;
+      cards.forEach(function (card) {
+        var start = Number(card.dataset.start);
+        if (now < start - opensBefore) return;
+        var open = now <= start + openFor;
+        var label = card.querySelector(".label");
+        label.textContent = open ? label.dataset.open : label.dataset.closed;
+        if (open) card.querySelector(".entry-link").href = "?talk=" + encodeURIComponent(card.dataset.talk);
+        card.hidden = false;
+        shown++;
+      });
+      document.querySelector(".feedback-list-intro").hidden = shown === 0;
+      document.querySelector(".feedback-list-empty").hidden = shown > 0;
+      document.querySelector(".feedback-list").hidden = false;
+      return;
     }
+
+    document.querySelector(".feedback input[name=talk]").value = chosen.dataset.talk;
+    var session = document.querySelector(".feedback-session");
+    session.textContent = chosen.dataset.title;
+    session.hidden = false;
     if (params.get("sent") === "1") {
-      document.querySelector(".feedback").hidden = true;
       document.querySelector(".feedback-sent").hidden = false;
       return;
     }
+    document.querySelector(".feedback").hidden = false;
     var err = params.get("error");
     var box = document.querySelector(".feedback .apply-error");
     if (err && box) {

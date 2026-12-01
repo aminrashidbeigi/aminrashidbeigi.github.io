@@ -172,8 +172,17 @@
 - id: book_intro_cal
   translation: "Open the booking page"
 
-- id: feedback_which
+- id: feedback_pick
   translation: "Which session were you at?"
+
+- id: feedback_none
+  translation: "No table talk has taken place yet. The feedback form for a session opens a few hours before it starts."
+
+- id: feedback_open
+  translation: "Share feedback"
+
+- id: feedback_closed
+  translation: "Feedback closed"
 
 - id: feedback_rating
   translation: "How useful was it for you?"
