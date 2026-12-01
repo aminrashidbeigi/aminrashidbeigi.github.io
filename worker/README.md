@@ -171,8 +171,9 @@ https://aminrb.me/table-talks/feedback/?talk=<slug>      # English session
 It is anonymous (no name, email, IP address or time of day, only the date) and every question
 is optional: how useful it was (1-5), a takeaway or something they learned, whether that
 takeaway may be shared without a name in the public summary, what was good and what to change,
-and a topic idea. The Worker accepts it for 90 days from the session's `eventstart` and rejects
-an empty form. Each response is stored in the `feedback` table, which is kept (the retention
+and a topic idea. The Worker accepts it from 3 hours before the session's `eventstart` until
+7 days after (`FEEDBACK_OPENS_HOURS` and `FEEDBACK_DAYS` in `wrangler.jsonc`), and rejects an
+empty form. Each response is stored in the `feedback` table, which is kept (the retention
 cleanup leaves it alone), and sent to Amin on Telegram.
 
 In the bot, **Feedback** (or `/feedback`) lists the sessions; tap one, or send

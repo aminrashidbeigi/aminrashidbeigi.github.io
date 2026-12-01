@@ -20,13 +20,17 @@ export interface Env {
   TELEGRAM_CHAT_ID?: string;
   // Optional. When set, the form must carry a valid Turnstile token.
   TURNSTILE_SECRET?: string;
+  // When a session's feedback form accepts answers: from this many hours before it starts until
+  // this many days after. Defaults: 3 hours, 7 days.
+  FEEDBACK_OPENS_HOURS?: string;
+  FEEDBACK_DAYS?: string;
   // Optional. Google OAuth for calendar invites; without them nobody is invited.
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   GOOGLE_REFRESH_TOKEN?: string;
 }
 
-interface Talk {
+export interface Talk {
   slug: string;
   lang: string;
   seats: number;
@@ -39,8 +43,8 @@ type State = "confirmed" | "waitlist";
 
 const TALKS_CACHE_SECONDS = 300;
 const RETENTION_DAYS = 90;
-const FEEDBACK_DAYS = 90; // how long after a session its feedback form accepts answers
-const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
 
 export default {
   async fetch(request, env, ctx): Promise<Response> {
@@ -130,7 +134,7 @@ async function apply(request: Request, env: Env, ctx: ExecutionContext): Promise
 }
 
 // Anonymous feedback: stores no name, email, IP address or time of day, and is kept (the
-// retention cleanup leaves it alone). Open from the session's start for FEEDBACK_DAYS.
+// retention cleanup leaves it alone). Open around the session, see feedbackOpen().
 async function feedback(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   let form: FormData;
   try {
@@ -160,9 +164,7 @@ async function feedback(request: Request, env: Env, ctx: ExecutionContext): Prom
     return redirect(feedbackPath(env, entry.lang, entry.talk, "error=1"));
   }
   const talk = talks.find((t) => t.slug === entry.talk);
-  const start = talk ? Date.parse(talk.eventstart) : NaN;
-  const now = Date.now();
-  if (!talk || !(start <= now) || start < now - FEEDBACK_DAYS * DAY_MS) {
+  if (!talk || !feedbackOpen(env, talk, Date.now())) {
     return redirect(feedbackPath(env, entry.lang, entry.talk, "error=closed"));
   }
 
@@ -176,6 +178,15 @@ async function feedback(request: Request, env: Env, ctx: ExecutionContext): Prom
 
   ctx.waitUntil(notifyFeedback(env, entry).catch(() => {}));
   return redirect(feedbackPath(env, entry.lang, entry.talk, "sent=1"));
+}
+
+export function feedbackOpen(env: Pick<Env, "FEEDBACK_OPENS_HOURS" | "FEEDBACK_DAYS">, talk: Talk, now: number): boolean {
+  const number = (value: string | undefined, fallback: number) =>
+    value !== undefined && value.trim() !== "" && Number.isFinite(Number(value)) ? Number(value) : fallback;
+  const start = Date.parse(talk.eventstart);
+  const opens = start - number(env.FEEDBACK_OPENS_HOURS, 3) * HOUR_MS;
+  const closes = start + number(env.FEEDBACK_DAYS, 7) * DAY_MS;
+  return opens <= now && now <= closes;
 }
 
 async function seats(url: URL, env: Env): Promise<Response> {

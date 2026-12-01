@@ -9,7 +9,11 @@
   "workers_dev": false,
 
   "vars": {
-    "SITE_ORIGIN": "https://aminrb.me"
+    "SITE_ORIGIN": "https://aminrb.me",
+    // The feedback form accepts answers from this many hours before a session until this many
+    // days after it.
+    "FEEDBACK_OPENS_HOURS": "3",
+    "FEEDBACK_DAYS": "7"
   },
   // Secrets, set with `wrangler secret put`: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID,
   // and optionally TURNSTILE_SECRET.

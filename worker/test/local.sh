@@ -13,7 +13,16 @@ STATE=$(mktemp -d)
 cleanup() { kill "$SITE_PID" "$WORKER_PID" 2>/dev/null || true; rm -rf "$STATE"; }
 trap cleanup EXIT
 
-python3 -m http.server "$SITE_PORT" -d test/fixtures >/dev/null 2>&1 & SITE_PID=$!
+# The fixtures plus recent-talk, which started yesterday, so its feedback form is open.
+mkdir -p "$STATE/site/table-talks"
+python3 - test/fixtures/table-talks/index.json "$STATE/site/table-talks/index.json" <<'PY'
+import datetime, json, sys
+talks = json.load(open(sys.argv[1]))
+start = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%S+00:00")
+talks += [{"slug": "recent-talk", "lang": lang, "seats": 7, "status": "done", "eventstart": start} for lang in ("en", "fa")]
+json.dump(talks, open(sys.argv[2], "w"))
+PY
+python3 -m http.server "$SITE_PORT" -d "$STATE/site" >/dev/null 2>&1 & SITE_PID=$!
 npx wrangler d1 execute DB --local --persist-to "$STATE" --file schema.sql >/dev/null
 npx wrangler dev --port "$WORKER_PORT" --persist-to "$STATE" \
   --var "SITE_ORIGIN:http://localhost:$SITE_PORT" --test-scheduled >"$STATE/dev.log" 2>&1 & WORKER_PID=$!
@@ -67,16 +76,16 @@ feedback() { # expected-location-suffix, form fields...
     *) echo "FAIL  expected 303 $expected, got $location"; failures=$((failures + 1)) ;;
   esac
 }
-echo "feedback, full";          feedback "/fa/table-talks/feedback/?talk=done-talk&sent=1"     -d talk=done-talk -d lang=fa -d rating=4 -d improve=More -d takeaway=Pair -d share=1 -d topic=On-call
-echo "feedback, rating only";   feedback "/table-talks/feedback/?talk=done-talk&sent=1"        -d talk=done-talk -d lang=en -d rating=5
-echo "feedback, empty";         feedback "/fa/table-talks/feedback/?talk=done-talk&error=1"    -d talk=done-talk -d lang=fa -d improve=" "
-echo "feedback, bad rating";    feedback "/fa/table-talks/feedback/?talk=done-talk&error=1"    -d talk=done-talk -d lang=fa -d rating=9
+echo "feedback, full";          feedback "/fa/table-talks/feedback/?talk=recent-talk&sent=1"     -d talk=recent-talk -d lang=fa -d rating=4 -d improve=More -d takeaway=Pair -d share=1 -d topic=On-call
+echo "feedback, rating only";   feedback "/table-talks/feedback/?talk=recent-talk&sent=1"        -d talk=recent-talk -d lang=en -d rating=5
+echo "feedback, empty";         feedback "/fa/table-talks/feedback/?talk=recent-talk&error=1"    -d talk=recent-talk -d lang=fa -d improve=" "
+echo "feedback, bad rating";    feedback "/fa/table-talks/feedback/?talk=recent-talk&error=1"    -d talk=recent-talk -d lang=fa -d rating=9
 echo "feedback, not started";   feedback "/fa/table-talks/feedback/?talk=open-talk&error=closed" -d talk=open-talk -d lang=fa -d rating=4
-echo "feedback, past 90 days";  feedback "/table-talks/feedback/?talk=old-talk&error=closed"   -d talk=old-talk -d lang=en -d rating=4
+echo "feedback, over a week after"; feedback "/table-talks/feedback/?talk=done-talk&error=closed" -d talk=done-talk -d lang=en -d rating=4
 echo "feedback, unknown talk";  feedback "/fa/table-talks/feedback/?talk=no-such-talk&error=closed" -d talk=no-such-talk -d lang=fa -d rating=4
-echo "feedback, trap field";    feedback "/fa/table-talks/feedback/?talk=done-talk&sent=1"     -d talk=done-talk -d lang=fa -d rating=1 -d website=http://spam.example
+echo "feedback, trap field";    feedback "/fa/table-talks/feedback/?talk=recent-talk&sent=1"     -d talk=recent-talk -d lang=fa -d rating=1 -d website=http://spam.example
 stored=$(sql "SELECT talk, lang, rating, improve, takeaway, share, topic FROM feedback ORDER BY id")
-[ "$stored" = "[{'talk': 'done-talk', 'lang': 'fa', 'rating': 4, 'improve': 'More', 'takeaway': 'Pair', 'share': 1, 'topic': 'On-call'}, {'talk': 'done-talk', 'lang': 'en', 'rating': 5, 'improve': '', 'takeaway': '', 'share': 0, 'topic': ''}]" ] \
+[ "$stored" = "[{'talk': 'recent-talk', 'lang': 'fa', 'rating': 4, 'improve': 'More', 'takeaway': 'Pair', 'share': 1, 'topic': 'On-call'}, {'talk': 'recent-talk', 'lang': 'en', 'rating': 5, 'improve': '', 'takeaway': '', 'share': 0, 'topic': ''}]" ] \
   && echo "ok    feedback stored, rejected and trap responses not stored"
 dates=$(sql "SELECT COUNT(*) AS n FROM feedback WHERE created_at = date('now')")
 [ "$dates" = "[{'n': 2}]" ] && echo "ok    feedback stores the date only" || { echo "FAIL  feedback dates $dates"; failures=$((failures + 1)); } || { echo "FAIL  feedback rows $stored"; failures=$((failures + 1)); }
