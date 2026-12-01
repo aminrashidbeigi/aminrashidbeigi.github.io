@@ -1,0 +1,53 @@
+{{- /* llms.txt (https://llmstxt.org): a plain-text summary of the site for AI assistants.
+       Built from config, data/offers.yaml and the posts, so it stays current. One per language. */ -}}
+{{- $fa := eq .Lang "fa" -}}
+{{- $mentoring := site.GetPage "/mentoring" -}}
+{{- $about := site.GetPage "/about" -}}
+{{- $talks := site.GetPage "/table-talks" -}}
+{{- $intro := index (where site.Data.offers.offers "id" "intro") 0 -}}
+# {{ site.Title }}
+
+> {{ site.Params.description | plainify }}
+
+{{ if $fa -}}
+- محل زندگی: برلین، آلمان. قبلاً در ایران کار می‌کرده (اسنپ‌مارکت، دیوار به‌عنوان مدیر مهندسی) و بعد در آلمان (CHECK24 و الان Delivery Hero).
+- زبان‌ها: فارسی و انگلیسی.
+- منتورینگ شغلی یک‌به‌یک و آنلاین برای مهندس‌های نرم‌افزار، لیدهای فنی و مدیرهای مهندسی، از جمله برای کسانی که می‌خوان از ایران به آلمان یا جاهای دیگهٔ اروپا مهاجرت کاری کنن.
+{{- else -}}
+- Based in Berlin, Germany. Previously worked in Iran (SnappMarket; Divar, as an Engineering Manager), then in Germany (CHECK24, now Delivery Hero).
+- Languages: Persian (Farsi) and English.
+- Offers one-to-one online career mentoring for software engineers, tech leads and engineering managers, including engineers who want to move from Iran to Germany or elsewhere in Europe.
+{{- end }}
+
+## {{ if $fa }}منتورینگ{{ else }}Mentoring{{ end }}
+
+- [{{ $mentoring.Title }}]({{ $mentoring.Permalink }}): {{ $mentoring.Description }}
+{{- range site.Data.offers.offers }}
+{{- $t := index . $.Lang }}
+- {{ $t.name }}: {{ $t.price }}. {{ $t.detail }}
+{{- end }}
+- {{ if $fa }}رزرو جلسهٔ اولیهٔ رایگان{{ else }}Book the free intro call{{ end }}: https://cal.com/{{ $intro.cal }}
+{{- with site.Data.testimonials }}{{ with .adplist_url }}
+- ADPList: {{ . }}
+{{- end }}{{ end }}
+
+## {{ if $fa }}دربارهٔ من و فعالیت‌ها{{ else }}About and activities{{ end }}
+
+- [{{ $about.Title }}]({{ $about.Permalink }}): {{ $about.Description }}
+- [{{ $talks.Title }}]({{ $talks.Permalink }}): {{ $talks.Description }}
+{{- range site.Params.socialIcons }}
+- {{ .name }}: {{ .url }}
+{{- end }}
+
+## {{ if $fa }}نوشته‌ها{{ else }}Writing{{ end }}
+{{ range where (where site.RegularPages "Section" "posts") "Params.telegram" "==" nil }}
+- [{{ .Title }}]({{ .Permalink }}){{ with .Description }}: {{ . | plainify }}{{ end }}
+{{- end }}
+{{- with (where (where site.RegularPages "Section" "posts") "Params.telegram" "!=" nil) }}
+- {{ if $fa }}و {{ len . }} یادداشت کوتاه‌تر از کانال تلگرام{{ else }}Plus {{ len . }} shorter notes from the Telegram channel{{ end }}: https://t.me/aminrbg
+{{- end }}
+
+## {{ if $fa }}نسخه‌های دیگر{{ else }}Other versions{{ end }}
+{{ range .Translations }}
+- {{ .Language.LanguageName }}: {{ .Permalink }}llms.txt
+{{- end }}

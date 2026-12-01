@@ -39,6 +39,7 @@ type State = "confirmed" | "waitlist";
 
 const TALKS_CACHE_SECONDS = 300;
 const RETENTION_DAYS = 90;
+const FEEDBACK_DAYS = 90; // how long after a session its feedback form accepts answers
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export default {
@@ -128,8 +129,8 @@ async function apply(request: Request, env: Env, ctx: ExecutionContext): Promise
   return redirect(thanksPath(env, app.lang, row.state));
 }
 
-// Anonymous feedback: stores no name, email or IP address. Open from the session's start
-// until its rows are deleted, 90 days later.
+// Anonymous feedback: stores no name, email, IP address or time of day, and is kept (the
+// retention cleanup leaves it alone). Open from the session's start for FEEDBACK_DAYS.
 async function feedback(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   let form: FormData;
   try {
@@ -161,13 +162,13 @@ async function feedback(request: Request, env: Env, ctx: ExecutionContext): Prom
   const talk = talks.find((t) => t.slug === entry.talk);
   const start = talk ? Date.parse(talk.eventstart) : NaN;
   const now = Date.now();
-  if (!talk || !(start <= now) || start < now - RETENTION_DAYS * DAY_MS) {
+  if (!talk || !(start <= now) || start < now - FEEDBACK_DAYS * DAY_MS) {
     return redirect(feedbackPath(env, entry.lang, entry.talk, "error=closed"));
   }
 
   const row = await env.DB.prepare(
-    `INSERT INTO feedback (talk, lang, rating, improve, takeaway, share, topic)
-     VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+    `INSERT INTO feedback (talk, lang, rating, improve, takeaway, share, topic, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, date('now')) RETURNING id`,
   )
     .bind(entry.talk, entry.lang, entry.rating, entry.improve, entry.takeaway, entry.share ? 1 : 0, entry.topic)
     .first<{ id: number }>();
@@ -261,28 +262,22 @@ async function turnstileOk(secret: string, token: unknown): Promise<boolean> {
   return outcome.success === true;
 }
 
-// Deletes applications and feedback 90 days after their session. Rows for sessions that are no
-// longer on the site are deleted 180 days after they were created.
-const TABLES = ["applications", "feedback"] as const;
-
+// Deletes applications 90 days after their session. Rows for sessions that are no longer
+// on the site are deleted 180 days after they were created. Feedback is anonymous and kept.
 async function cleanup(env: Env): Promise<void> {
   const talks = await loadTalks(env);
   const cutoff = Date.now() - RETENTION_DAYS * DAY_MS;
   const expired = new Set(talks.filter((t) => Date.parse(t.eventstart) < cutoff).map((t) => t.slug));
-  const statements = [...expired].flatMap((slug) =>
-    TABLES.map((table) => env.DB.prepare(`DELETE FROM ${table} WHERE talk = ?`).bind(slug)),
-  );
+  const statements = [...expired].map((slug) => env.DB.prepare("DELETE FROM applications WHERE talk = ?").bind(slug));
 
   const known = [...new Set(talks.map((t) => t.slug))];
   const placeholders = known.map(() => "?").join(", ");
-  for (const table of TABLES) {
-    statements.push(
-      env.DB.prepare(
-        `DELETE FROM ${table} WHERE created_at < datetime('now', '-180 days')` +
-          (known.length ? ` AND talk NOT IN (${placeholders})` : ""),
-      ).bind(...known),
-    );
-  }
+  statements.push(
+    env.DB.prepare(
+      `DELETE FROM applications WHERE created_at < datetime('now', '-180 days')` +
+        (known.length ? ` AND talk NOT IN (${placeholders})` : ""),
+    ).bind(...known),
+  );
   await env.DB.batch(statements);
 }
 

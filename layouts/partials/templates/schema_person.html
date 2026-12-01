@@ -1,0 +1,22 @@
+{{- /* Returns the Person entity for the site owner as a dict (see params.person in config). */ -}}
+{{- $p := site.Params.person }}
+{{- $sameAs := slice }}
+{{- range site.Params.socialIcons }}{{ $sameAs = $sameAs | append .url }}{{ end }}
+{{- range $p.sameAs }}{{ $sameAs = $sameAs | append . }}{{ end }}
+{{- $person := dict
+  "@type" "Person"
+  "@id" $p.id
+  "name" "Amin Rashidbeigi"
+  "alternateName" $p.alternateName
+  "url" $p.url
+  "image" $p.image
+  "jobTitle" $p.jobTitle
+  "description" (site.Params.description | plainify)
+  "worksFor" (dict "@type" "Organization" "name" $p.worksFor)
+  "alumniOf" (dict "@type" "CollegeOrUniversity" "name" $p.alumniOf)
+  "homeLocation" (dict "@type" "Place" "name" $p.homeLocation)
+  "knowsLanguage" $p.languages
+  "knowsAbout" $p.knowsAbout
+  "sameAs" $sameAs
+}}
+{{- return $person }}

@@ -1,0 +1,10 @@
+{{- /* Questions and answers from the page's `faq` front matter ({q, a} items, answers in Markdown).
+       The same list feeds the FAQPage structured data in templates/schema_json.html. */ -}}
+{{- with .Page.Params.faq }}
+<div class="faq">
+  {{- range . }}
+  <h3>{{ .q }}</h3>
+  {{ .a | markdownify }}
+  {{- end }}
+</div>
+{{- end }}

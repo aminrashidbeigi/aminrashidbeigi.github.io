@@ -14,7 +14,8 @@
       </span>
       {{- end }}
     </h1>
-    {{- if .Description }}
+    {{- /* hideDescription: keep the description for search and social previews but not under the title. */}}
+    {{- if and .Description (not .Params.hideDescription) }}
     <div class="post-description">
       {{ .Description }}
     </div>

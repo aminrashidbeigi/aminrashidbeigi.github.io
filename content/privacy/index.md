@@ -49,7 +49,7 @@ When you reserve a seat at a [table talk](/table-talks/), I collect your email a
 
 Applications are deleted automatically 90 days after the session.
 
-After a session you can fill in an anonymous feedback form: how useful it was, a takeaway, what to change and a topic idea. It does not ask for your name or email, and no IP address is stored. The answers are stored at **Cloudflare** (Cloudflare D1) and sent to me through **Telegram**. A takeaway is quoted in the public summary of the session, without any name, only if you tick the box for that. Feedback is deleted automatically 90 days after the session.
+After a session you can fill in an anonymous feedback form: how useful it was, a takeaway, what was good or should change, and a topic idea. It does not ask for your name or email; no IP address is stored, and only the date of the answer, not the time. The answers are stored at **Cloudflare** (Cloudflare D1) and sent to me through **Telegram**, and I keep them to improve future sessions. A takeaway is quoted in the public summary of the session, without any name, only if you tick the box for that. Please don't write anything in it that identifies you or others.
 
 ## Mentoring
 

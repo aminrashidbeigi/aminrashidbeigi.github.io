@@ -5,6 +5,13 @@
   <header class="post-header">
     <h1 class="post-title">{{ .Title }}</h1>
     <p class="feedback-session" hidden></p>
+    {{- with .Translations }}
+    <div class="post-meta">
+      {{- range . }}
+      <a class="feedback-lang" href="{{ .RelPermalink }}" lang="{{ .Lang }}">{{ .Language.LanguageName }}</a>
+      {{- end }}
+    </div>
+    {{- end }}
   </header>
   <div class="post-content">
     <p class="feedback-sent" hidden>{{ i18n "feedback_sent" }}</p>
@@ -43,12 +50,18 @@
         <button type="submit" class="btn btn-primary">{{ i18n "feedback_submit" }}</button>
       </form>
     </section>
-    <p><a href="{{ .CurrentSection.RelPermalink }}">{{ i18n "back_to_table_talks" }}</a></p>
   </div>
 </article>
 <script>
   (function () {
     var params = new URLSearchParams(location.search);
+    // The other language's form, for the same session: the link under the title and the header's switch.
+    var other = document.querySelector(".feedback-lang");
+    if (other) {
+      var target = other.getAttribute("href") + (params.get("talk") ? "?talk=" + encodeURIComponent(params.get("talk")) : "");
+      other.href = target;
+      document.querySelectorAll(".lang-switch a").forEach(function (a) { a.href = target; });
+    }
     var select = document.querySelector(".feedback select[name=talk]");
     var option = select && Array.prototype.find.call(select.options, function (o) { return o.value && o.value === params.get("talk"); });
     // A link for one session: show its title and hide the picker.

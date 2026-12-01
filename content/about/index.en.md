@@ -1,7 +1,9 @@
 ---
 title: "About"
+description: "Amin Rashidbeigi is a software engineer at Delivery Hero in Berlin and a former Engineering Manager at Divar, with about ten years in software engineering across Iran and Germany. He writes about engineering and leadership and mentors software engineers."
+hideDescription: true
 date: 2023-01-27T10:52:53+03:30
-lastmod: 2026-11-15
+lastmod: 2026-12-01
 draft: false
 comments: false
 ShowToc: false

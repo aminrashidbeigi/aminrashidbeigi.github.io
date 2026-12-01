@@ -6,7 +6,7 @@ description: "How engineering managers can keep their technical skills sharp thr
 tags: [leadership,engineering-management]
 categories: [leadership]
 cover:
-  image: engineering-managers-avoid-technical-decay/pencils.jpg
+  image: pencils.jpg
   alt: "some pencils image"
   caption: "Photo by Markus Spiske on Unsplash"
   relative: true

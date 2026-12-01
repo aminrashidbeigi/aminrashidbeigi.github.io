@@ -168,11 +168,12 @@ https://aminrb.me/fa/table-talks/feedback/?talk=<slug>   # Persian session
 https://aminrb.me/table-talks/feedback/?talk=<slug>      # English session
 ```
 
-It is anonymous (no name, email or IP address) and every question is optional: how useful it
-was (1-5), a takeaway or decision they leave with, whether that takeaway may be shared without
-a name in the public summary, what to keep or change, and a topic idea. The Worker accepts it
-from the session's `eventstart` until the rows are deleted 90 days later, and rejects an empty
-form. Each response is stored in the `feedback` table and sent to Amin on Telegram.
+It is anonymous (no name, email, IP address or time of day, only the date) and every question
+is optional: how useful it was (1-5), a takeaway or something they learned, whether that
+takeaway may be shared without a name in the public summary, what was good and what to change,
+and a topic idea. The Worker accepts it for 90 days from the session's `eventstart` and rejects
+an empty form. Each response is stored in the `feedback` table, which is kept (the retention
+cleanup leaves it alone), and sent to Amin on Telegram.
 
 In the bot, **Feedback** (or `/feedback`) lists the sessions; tap one, or send
 `/feedback <slug>`, for everything people wrote, grouped by question. Takeaways marked as
@@ -191,8 +192,8 @@ schema.sql`) only creates what is missing.
 
 ## Retention
 
-The forms promise deletion 90 days after the session. A daily Cron Trigger
-(included in the Workers free plan) deletes applications and feedback of sessions whose `eventstart`
+The application form promises deletion 90 days after the session. A daily Cron Trigger
+(included in the Workers free plan) deletes applications of sessions whose `eventstart`
 is more than 90 days ago, and rows older than 180 days whose session is no
 longer on the site.
 

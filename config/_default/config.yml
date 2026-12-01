@@ -7,9 +7,45 @@ enableRobotsTXT: true
 permalinks:
   posts: /:slug/
 
+# llms.txt: a plain-text summary of the site for AI assistants (layouts/index.llms.txt).
+outputFormats:
+  llms:
+    mediaType: text/plain
+    baseName: llms
+    isPlainText: true
+    notAlternative: true
+outputs:
+  home: [HTML, RSS, llms]
+
 params:
-  description: "Amin Rashidbeigi's personal website"
+  description: >-
+    Amin Rashidbeigi is a software engineer and former Engineering Manager in Berlin.
+    He writes about building software and leading engineering teams, and mentors software engineers,
+    in Persian or English, through interviews, moving abroad (for example from Iran to Germany)
+    and the step into leadership.
   author: Amin Rashidbeigi
+  # Who the site is about. Used for the Person / Service structured data (layouts/partials/templates/schema_json.html).
+  person:
+    id: "https://aminrb.me/#person"
+    url: "https://aminrb.me/"
+    image: "https://aminrb.me/avatar.png"
+    alternateName: "امین رشیدبیگی"
+    jobTitle: "Software Engineer and career mentor"
+    worksFor: "Delivery Hero"
+    alumniOf: "Amirkabir University of Technology"
+    homeLocation: "Berlin, Germany"
+    languages: ["fa", "en"]
+    knowsAbout:
+      - Software engineering
+      - Backend engineering
+      - Engineering management
+      - Technical leadership
+      - Career mentoring for software engineers
+      - Technical and system design interviews
+      - Moving from Iran to Germany as a software engineer
+    # Profiles that are not in socialIcons but should be linked to this person.
+    sameAs:
+      - "https://adplist.org/mentors/amin-rashidbeigi"
   comments: false
   ShowToc: true
   defaultTheme: auto
@@ -129,7 +165,10 @@ languages:
     title: امین رشیدبیگی
     params:
       author: امین رشیدبیگی
-      description: "صفحهٔ شخصی امین رشیدبیگی"
+      description: >-
+        امین رشیدبیگی، مهندس نرم‌افزار و مدیر مهندسی سابق، ساکن برلین. دربارهٔ ساختن نرم‌افزار و رهبری
+        تیم‌های مهندسی می‌نویسه و به مهندس‌های نرم‌افزار، به فارسی یا انگلیسی، در مصاحبه، مهاجرت کاری
+        (مثلاً از ایران به آلمان) و رسیدن به نقش‌های لیدرشیپ کمک می‌کنه.
       profileMode:
         enabled: false
         title: یک مهندس نرم‌افزار!

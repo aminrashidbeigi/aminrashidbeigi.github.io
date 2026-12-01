@@ -77,7 +77,9 @@ echo "feedback, unknown talk";  feedback "/fa/table-talks/feedback/?talk=no-such
 echo "feedback, trap field";    feedback "/fa/table-talks/feedback/?talk=done-talk&sent=1"     -d talk=done-talk -d lang=fa -d rating=1 -d website=http://spam.example
 stored=$(sql "SELECT talk, lang, rating, improve, takeaway, share, topic FROM feedback ORDER BY id")
 [ "$stored" = "[{'talk': 'done-talk', 'lang': 'fa', 'rating': 4, 'improve': 'More', 'takeaway': 'Pair', 'share': 1, 'topic': 'On-call'}, {'talk': 'done-talk', 'lang': 'en', 'rating': 5, 'improve': '', 'takeaway': '', 'share': 0, 'topic': ''}]" ] \
-  && echo "ok    feedback stored, rejected and trap responses not stored" || { echo "FAIL  feedback rows $stored"; failures=$((failures + 1)); }
+  && echo "ok    feedback stored, rejected and trap responses not stored"
+dates=$(sql "SELECT COUNT(*) AS n FROM feedback WHERE created_at = date('now')")
+[ "$dates" = "[{'n': 2}]" ] && echo "ok    feedback stores the date only" || { echo "FAIL  feedback dates $dates"; failures=$((failures + 1)); } || { echo "FAIL  feedback rows $stored"; failures=$((failures + 1)); }
 
 echo "retention cleanup"
 sql "INSERT INTO applications (talk, lang, email, created_at) VALUES
@@ -92,7 +94,7 @@ left=$(sql "SELECT email FROM applications WHERE email IN ('old', 'orphan', 'rec
 [ "$left" = "[{'email': 'recent-orphan'}, {'email': 'sara@example.com'}]" ] && echo "ok    cleanup kept recent rows, deleted expired ones" || { echo "FAIL  cleanup left $left"; failures=$((failures + 1)); }
 
 left=$(sql "SELECT topic FROM feedback WHERE topic IN ('old', 'orphan', 'On-call') ORDER BY topic")
-[ "$left" = "[{'topic': 'On-call'}]" ] && echo "ok    cleanup deleted expired feedback" || { echo "FAIL  feedback cleanup left $left"; failures=$((failures + 1)); }
+[ "$left" = "[{'topic': 'On-call'}, {'topic': 'old'}, {'topic': 'orphan'}]" ] && echo "ok    cleanup kept feedback" || { echo "FAIL  feedback cleanup left $left"; failures=$((failures + 1)); }
 
 echo
 [ "$failures" -eq 0 ] && echo "all local checks passed" || { echo "$failures local check(s) failed"; exit 1; }

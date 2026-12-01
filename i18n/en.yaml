@@ -182,19 +182,19 @@
   translation: "1 = not useful, 5 = very useful"
 
 - id: feedback_takeaway
-  translation: "Is there a takeaway or decision you are leaving with?"
+  translation: "Is there a takeaway or something you learned that you are leaving with?"
 
 - id: feedback_share
-  translation: "You can share my takeaway, without any name, in the summary for people who couldn't join."
+  translation: "I'm OK with my takeaway being shared, without my name, in the summary for people who couldn't join."
 
 - id: feedback_improve
-  translation: "What should I keep, or change, for the next one?"
+  translation: "What was good about the session, and what would you change?"
 
 - id: feedback_topic
-  translation: "A question you would like a future table talk to be about"
+  translation: "A topic you would like a future table talk to be about"
 
 - id: feedback_privacy
-  translation: "Anonymous: I don't ask for your name or email, and every question is optional. Answers are deleted automatically 90 days after the session."
+  translation: "Anonymous: I don't ask for your name or email, and every question is optional."
 
 - id: feedback_submit
   translation: "Send feedback"

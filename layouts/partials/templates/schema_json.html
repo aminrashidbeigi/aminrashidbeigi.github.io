@@ -1,0 +1,153 @@
+{{- /* Local override of PaperMod's schema_json: the site describes a Person (not an Organization),
+       /about/ is a ProfilePage, /mentoring/ is a Service with offers and an FAQ, and only posts are BlogPostings. */ -}}
+{{- $person := partial "templates/schema_person.html" . }}
+{{- $personRef := dict "@id" site.Params.person.id }}
+{{ if .IsHome }}
+{{- $website := dict
+  "@type" "WebSite"
+  "@id" (printf "%s#website" site.Home.Permalink)
+  "url" site.Home.Permalink
+  "name" site.Title
+  "description" (site.Params.description | plainify)
+  "inLanguage" .Language.Lang
+  "publisher" $personRef
+  "about" $personRef
+}}
+<script type="application/ld+json">
+{{ dict "@context" "https://schema.org" "@graph" (slice $website $person) | jsonify | safeJS }}
+</script>
+{{- else if (or .IsPage .IsSection) }}
+{{/* BreadcrumbList */}}
+{{- $url := replace .Parent.Permalink ( printf "%s" site.Home.Permalink) "" }}
+{{- $lang_url := strings.TrimPrefix ( printf "%s/" .Lang) $url }}
+{{- $bc_list := (split $lang_url "/")}}
+
+{{- $scratch := newScratch }}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+  {{- range $index, $element := $bc_list }}
+
+    {{- $scratch.Add "path" (printf "%s/" $element ) | safeJS }}
+    {{- $bc_pg := site.GetPage ($scratch.Get "path") -}}
+
+    {{- if (and ($bc_pg) (gt (len . ) 0))}}
+    {{- if (and $index)}}, {{end }}
+    {
+      "@type": "ListItem",
+      "position": {{ add 1 $index  }},
+      "name": {{ $bc_pg.Name }},
+      "item": {{ $bc_pg.Permalink | safeHTML }}
+    }
+    {{- end }}
+
+  {{- end }}
+  {{- /*  self-page addition  */ -}}
+  {{- if (ge (len $bc_list) 2) }}, {{end }}
+    {
+      "@type": "ListItem",
+      "position": {{len $bc_list}},
+      "name": {{ .Name }},
+      "item": {{ .Permalink | safeHTML }}
+    }
+  ]
+}
+</script>
+{{- if .IsPage }}
+{{- $desc := (.Description | default .Summary) | plainify | htmlUnescape | strings.TrimSpace }}
+{{- if eq .Path "/about" }}
+<script type="application/ld+json">
+{{ dict "@context" "https://schema.org" "@type" "ProfilePage" "url" .Permalink "name" .Title "description" $desc "inLanguage" .Language.Lang "dateModified" .Lastmod "mainEntity" $person | jsonify | safeJS }}
+</script>
+{{- else if eq .Path "/mentoring" }}
+{{- $lang := .Lang }}
+{{- $offers := slice }}
+{{- range site.Data.offers.offers }}
+{{- $t := index . $lang }}
+{{- $url := cond (isset . "cal") (printf "https://cal.com/%s" .cal) (printf "%s#book" $.Permalink) }}
+{{- $offers = $offers | append (dict "@type" "Offer" "name" $t.name "description" $t.detail "price" (printf "%.2f" (float .amount)) "priceCurrency" "EUR" "url" $url) }}
+{{- end }}
+{{- $service := dict
+  "@type" "Service"
+  "@id" (printf "%s#service" .Permalink)
+  "name" .Title
+  "serviceType" "Career mentoring for software engineers"
+  "description" $desc
+  "url" .Permalink
+  "inLanguage" .Language.Lang
+  "provider" $person
+  "availableLanguage" (slice "fa" "en")
+  "areaServed" (slice "Worldwide" "Germany" "Iran" "Europe")
+  "audience" (dict "@type" "Audience" "audienceType" "Software engineers, tech leads and engineering managers")
+  "offers" $offers
+}}
+{{- $graph := slice $service }}
+{{- with .Params.faq }}
+{{- $qs := slice }}
+{{- range . }}{{ $qs = $qs | append (dict "@type" "Question" "name" .q "acceptedAnswer" (dict "@type" "Answer" "text" (.a | markdownify | plainify))) }}{{ end }}
+{{- $graph = $graph | append (dict "@type" "FAQPage" "mainEntity" $qs) }}
+{{- end }}
+<script type="application/ld+json">
+{{ dict "@context" "https://schema.org" "@graph" $graph | jsonify | safeJS }}
+</script>
+{{- else if ne .Section "posts" }}
+<script type="application/ld+json">
+{{ dict "@context" "https://schema.org" "@type" "WebPage" "url" .Permalink "name" .Title "description" $desc "inLanguage" .Language.Lang "author" $personRef | jsonify | safeJS }}
+</script>
+{{- else }}
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": {{ .Title | plainify}},
+  "name": "{{ .Title | plainify }}",
+  "description": {{ with .Description | plainify }}{{ . }}{{ else }}{{ .Summary | plainify  }}{{ end -}},
+  "keywords": [
+    {{- if .Params.keywords }}
+    {{ range $i, $e := .Params.keywords }}{{ if $i }}, {{ end }}{{ $e }}{{ end }}
+    {{- else }}
+    {{ range $i, $e := .Params.tags }}{{ if $i }}, {{ end }}{{ $e }}{{ end }}
+    {{- end }}
+  ],
+  "articleBody": {{ .Content | safeJS | htmlUnescape | plainify }},
+  "wordCount" : "{{ .WordCount }}",
+  "inLanguage": {{ .Language.Lang | default "en-us" }},
+  {{ if .Params.cover.image -}}
+  "image":
+    {{- if (ne .Params.cover.relative true) -}}
+    {{ .Params.cover.image | absURL }},
+    {{- else -}}
+    {{ (path.Join .RelPermalink .Params.cover.image ) | absURL }},
+    {{- end}}
+  {{- else }}
+    {{- $images := partial "templates/_funcs/get-page-images" . -}}
+    {{- with index $images 0 -}}
+  "image": {{ .Permalink }},
+    {{- end }}
+  {{- end -}}
+  "datePublished": {{ .PublishDate }},
+  "dateModified": {{ .Lastmod }},
+  "author": {
+    "@type": "Person",
+    "@id": {{ site.Params.person.id }},
+    "name": {{ site.Params.author }},
+    "url": {{ site.Params.person.url }}
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": {{ .Permalink | safeHTML }}
+  },
+  "publisher": {
+    "@type": "Person",
+    "@id": {{ site.Params.person.id }},
+    "name": {{ site.Params.author }}
+  }
+}
+</script>
+{{- end }}
+{{- end }}{{/* .IsPage end */}}
+
+{{- end -}}

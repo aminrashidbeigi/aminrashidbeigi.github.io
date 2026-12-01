@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS applications (
 );
 CREATE INDEX IF NOT EXISTS idx_applications_talk ON applications (talk, state);
 
--- Anonymous feedback after a session: no name, email or IP address.
+-- Anonymous feedback after a session: no name, email, IP address or time of day. Kept: the
+-- retention cleanup does not touch it.
 CREATE TABLE IF NOT EXISTS feedback (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   talk       TEXT NOT NULL,
@@ -22,6 +23,6 @@ CREATE TABLE IF NOT EXISTS feedback (
   takeaway   TEXT NOT NULL DEFAULT '',  -- a takeaway or decision they leave with
   share      INTEGER NOT NULL DEFAULT 0,  -- 1: the takeaway may be quoted without a name
   topic      TEXT NOT NULL DEFAULT '',  -- a question for a future table talk
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  created_at TEXT NOT NULL DEFAULT (date('now'))  -- the date only
 );
 CREATE INDEX IF NOT EXISTS idx_feedback_talk ON feedback (talk);

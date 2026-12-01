@@ -70,3 +70,36 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  # Tell IndexNow search engines (Bing, which ChatGPT search uses, Yandex, Seznam, Naver) about changed pages.
+  # Sends the key pages plus every sitemap URL whose lastmod is in the last 7 days.
+  # The key is public by design: it is served at https://aminrb.me/<key>.txt (static/).
+  indexnow:
+    runs-on: ubuntu-latest
+    needs: deploy
+    continue-on-error: true
+    env:
+      INDEXNOW_KEY: 00463238d89d681bf29b3ceb58c023ba
+    steps:
+      - name: Submit changed URLs to IndexNow
+        run: |
+          sleep 60 # let the GitHub Pages and Cloudflare caches pick up the new build
+          python3 - <<'EOF'
+          import datetime, json, os, re, urllib.request
+          site = "https://aminrb.me"
+          key = os.environ["INDEXNOW_KEY"]
+          since = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=7)
+          urls = {f"{site}/", f"{site}/fa/", f"{site}/mentoring/", f"{site}/fa/mentoring/", f"{site}/llms.txt", f"{site}/fa/llms.txt"}
+          for sm in ("en", "fa"):
+              # Cloudflare rejects Python's default User-Agent, so send our own.
+              req = urllib.request.Request(f"{site}/{sm}/sitemap.xml", headers={"User-Agent": "aminrb-indexnow/1.0"})
+              xml = urllib.request.urlopen(req).read().decode()
+              for loc, lastmod in re.findall(r"<url><loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", xml):
+                  if datetime.datetime.fromisoformat(lastmod) >= since:
+                      urls.add(loc)
+          body = json.dumps({"host": "aminrb.me", "key": key, "keyLocation": f"{site}/{key}.txt", "urlList": sorted(urls)}).encode()
+          req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body, headers={"Content-Type": "application/json; charset=utf-8", "User-Agent": "aminrb-indexnow/1.0"})
+          with urllib.request.urlopen(req) as r:
+              print(f"IndexNow: HTTP {r.status} for {len(urls)} URLs")
+          for u in sorted(urls): print(" ", u)
+          EOF
