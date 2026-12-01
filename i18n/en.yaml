@@ -191,10 +191,7 @@
   translation: "What was good about the session, and what would you change?"
 
 - id: feedback_topic
-  translation: "A topic you would like a future table talk to be about"
-
-- id: feedback_privacy
-  translation: "Anonymous: I don't ask for your name or email, and every question is optional."
+  translation: "Is there a topic you would like us to talk about at a future table talk?"
 
 - id: feedback_submit
   translation: "Send feedback"
