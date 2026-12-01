@@ -384,3 +384,8 @@
 .apply-form [hidden] {
     display: none;
 }
+
+/* The theme's reset makes every section display: block, which beats the hidden attribute. */
+.feedback[hidden] {
+    display: none;
+}
