@@ -49,6 +49,8 @@ When you reserve a seat at a [table talk](/table-talks/), I collect your email a
 
 Applications are deleted automatically 90 days after the session.
 
+After a session you can fill in an anonymous feedback form: how useful it was, a takeaway, what to change and a topic idea. It does not ask for your name or email, and no IP address is stored. The answers are stored at **Cloudflare** (Cloudflare D1) and sent to me through **Telegram**. A takeaway is quoted in the public summary of the session, without any name, only if you tick the box for that. Feedback is deleted automatically 90 days after the session.
+
 ## Mentoring
 
 Intro calls and sessions are booked through **Cal.com**. When you book, Cal.com processes your name, email address, the time you picked and anything you write in the booking form, and adds the booking to my calendar. Sessions take place over video call. I use this data to prepare for and hold the sessions (Art. 6(1)(b) GDPR) and keep notes only as long as we work together, unless the law requires longer (for example, invoices are kept for the period tax law requires).

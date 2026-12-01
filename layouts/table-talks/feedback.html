@@ -1,0 +1,75 @@
+{{- define "main" }}
+{{- /* Anonymous feedback after a session: /table-talks/feedback/?talk=<slug>. Posts to the Worker. */ -}}
+{{- $talks := where .CurrentSection.RegularPages "Params.eventstart" "!=" nil }}
+<article class="post-single">
+  <header class="post-header">
+    <h1 class="post-title">{{ .Title }}</h1>
+    <p class="feedback-session" hidden></p>
+  </header>
+  <div class="post-content">
+    <p class="feedback-sent" hidden>{{ i18n "feedback_sent" }}</p>
+    <section class="apply feedback">
+      <p class="apply-error" role="alert" hidden
+        data-invalid="{{ i18n "feedback_error" }}" data-closed="{{ i18n "feedback_error_closed" }}"></p>
+      <form action="{{ site.Params.applyEndpoint }}/feedback" method="post" class="apply-form">
+        <input type="hidden" name="lang" value="{{ .Lang }}">
+        <label class="feedback-pick"><span>{{ i18n "feedback_which" }}</span>
+          <select name="talk" required>
+            <option value="">{{ i18n "apply_choose" }}</option>
+            {{- range $talks.ByParam "eventstart" | collections.Reverse }}
+            <option value="{{ .File.ContentBaseName }}">{{ .Title }}</option>
+            {{- end }}
+          </select>
+        </label>
+        <fieldset class="feedback-rating">
+          <legend>{{ i18n "feedback_rating" }}</legend>
+          <div>
+            {{- range seq 5 }}
+            <label><input type="radio" name="rating" value="{{ . }}"> {{ partial "fa-digits.html" (dict "s" (string .) "lang" $.Lang) }}</label>
+            {{- end }}
+          </div>
+          <small>{{ i18n "feedback_rating_scale" }}</small>
+        </fieldset>
+        <label><span>{{ i18n "feedback_takeaway" }}</span> <textarea name="takeaway" rows="3" maxlength="1500"></textarea></label>
+        <label class="feedback-share"><input type="checkbox" name="share" value="1"> <span>{{ i18n "feedback_share" }}</span></label>
+        <label><span>{{ i18n "feedback_improve" }}</span> <textarea name="improve" rows="3" maxlength="1500"></textarea></label>
+        <label><span>{{ i18n "feedback_topic" }}</span> <input name="topic" maxlength="300"></label>
+        <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+        {{- with site.Params.turnstileSiteKey }}
+        <div class="cf-turnstile" data-sitekey="{{ . }}"></div>
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+        {{- end }}
+        <p class="apply-privacy">{{ i18n "feedback_privacy" }}</p>
+        <button type="submit" class="btn btn-primary">{{ i18n "feedback_submit" }}</button>
+      </form>
+    </section>
+    <p><a href="{{ .CurrentSection.RelPermalink }}">{{ i18n "back_to_table_talks" }}</a></p>
+  </div>
+</article>
+<script>
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var select = document.querySelector(".feedback select[name=talk]");
+    var option = select && Array.prototype.find.call(select.options, function (o) { return o.value && o.value === params.get("talk"); });
+    // A link for one session: show its title and hide the picker.
+    if (option) {
+      select.value = option.value;
+      document.querySelector(".feedback-pick").hidden = true;
+      var session = document.querySelector(".feedback-session");
+      session.textContent = option.textContent;
+      session.hidden = false;
+    }
+    if (params.get("sent") === "1") {
+      document.querySelector(".feedback").hidden = true;
+      document.querySelector(".feedback-sent").hidden = false;
+      return;
+    }
+    var err = params.get("error");
+    var box = document.querySelector(".feedback .apply-error");
+    if (err && box) {
+      box.textContent = box.dataset[err === "closed" ? "closed" : "invalid"];
+      box.hidden = false;
+    }
+  })();
+</script>
+{{- end }}

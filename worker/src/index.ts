@@ -4,12 +4,14 @@
 //               confirmed until the session's seats are taken, then waitlisted. A confirmed
 //               applicant is invited to the session's Google Calendar event.
 // GET  /seats   returns { confirmed, waitlist } for one session
+// POST /feedback stores anonymous feedback once a session has started and notifies Amin
 //
 // Routed at aminrb.me/api/*, so a leading /api is stripped from the path.
 
 import { card } from "../../telegram-sync/src/applications";
 import { syncInvite } from "../../telegram-sync/src/calendar";
-import { isSlug, parseLang, validate, type Application, type Lang } from "./validate";
+import { alert as feedbackAlert } from "../../telegram-sync/src/feedback";
+import { isSlug, parseLang, validate, validateFeedback, type Application, type Feedback, type Lang } from "./validate";
 
 export interface Env {
   DB: D1Database;
@@ -37,6 +39,7 @@ type State = "confirmed" | "waitlist";
 
 const TALKS_CACHE_SECONDS = 300;
 const RETENTION_DAYS = 90;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 export default {
   async fetch(request, env, ctx): Promise<Response> {
@@ -45,6 +48,7 @@ export default {
 
     if (path === "/apply" && request.method === "POST") return apply(request, env, ctx);
     if (path === "/seats" && request.method === "GET") return seats(url, env);
+    if (path === "/feedback" && request.method === "POST") return feedback(request, env, ctx);
     return new Response("Not found", { status: 404 });
   },
 
@@ -124,6 +128,55 @@ async function apply(request: Request, env: Env, ctx: ExecutionContext): Promise
   return redirect(thanksPath(env, app.lang, row.state));
 }
 
+// Anonymous feedback: stores no name, email or IP address. Open from the session's start
+// until its rows are deleted, 90 days later.
+async function feedback(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  let form: FormData;
+  try {
+    form = await request.formData();
+  } catch {
+    return redirect(feedbackPath(env, "en", undefined, "error=1"));
+  }
+
+  const trap = form.get("website");
+  if (typeof trap === "string" && trap !== "") {
+    const talk = form.get("talk");
+    return redirect(feedbackPath(env, parseLang(form.get("lang")), isSlug(talk) ? talk : undefined, "sent=1"));
+  }
+
+  const result = validateFeedback(form);
+  if (!result.ok) return redirect(feedbackPath(env, result.lang, result.talk, "error=1"));
+  const entry = result.value;
+
+  if (env.TURNSTILE_SECRET && !(await turnstileOk(env.TURNSTILE_SECRET, form.get("cf-turnstile-response")))) {
+    return redirect(feedbackPath(env, entry.lang, entry.talk, "error=1"));
+  }
+
+  let talks: Talk[];
+  try {
+    talks = await loadTalks(env);
+  } catch {
+    return redirect(feedbackPath(env, entry.lang, entry.talk, "error=1"));
+  }
+  const talk = talks.find((t) => t.slug === entry.talk);
+  const start = talk ? Date.parse(talk.eventstart) : NaN;
+  const now = Date.now();
+  if (!talk || !(start <= now) || start < now - RETENTION_DAYS * DAY_MS) {
+    return redirect(feedbackPath(env, entry.lang, entry.talk, "error=closed"));
+  }
+
+  const row = await env.DB.prepare(
+    `INSERT INTO feedback (talk, lang, rating, improve, takeaway, share, topic)
+     VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+  )
+    .bind(entry.talk, entry.lang, entry.rating, entry.improve, entry.takeaway, entry.share ? 1 : 0, entry.topic)
+    .first<{ id: number }>();
+  if (!row) return redirect(feedbackPath(env, entry.lang, entry.talk, "error=1"));
+
+  ctx.waitUntil(notifyFeedback(env, entry).catch(() => {}));
+  return redirect(feedbackPath(env, entry.lang, entry.talk, "sent=1"));
+}
+
 async function seats(url: URL, env: Env): Promise<Response> {
   const headers = {
     "Content-Type": "application/json",
@@ -189,6 +242,15 @@ async function notify(env: Env, app: Application, id: number, state: State, invi
   });
 }
 
+async function notifyFeedback(env: Env, entry: Feedback): Promise<void> {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return;
+  await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, ...feedbackAlert(entry) }),
+  });
+}
+
 async function turnstileOk(secret: string, token: unknown): Promise<boolean> {
   if (typeof token !== "string" || token === "") return false;
   const body = new FormData();
@@ -199,22 +261,28 @@ async function turnstileOk(secret: string, token: unknown): Promise<boolean> {
   return outcome.success === true;
 }
 
-// Deletes applications 90 days after their session. Rows for sessions that are no longer
-// on the site are deleted 180 days after they were created.
+// Deletes applications and feedback 90 days after their session. Rows for sessions that are no
+// longer on the site are deleted 180 days after they were created.
+const TABLES = ["applications", "feedback"] as const;
+
 async function cleanup(env: Env): Promise<void> {
   const talks = await loadTalks(env);
-  const cutoff = Date.now() - RETENTION_DAYS * 24 * 60 * 60 * 1000;
+  const cutoff = Date.now() - RETENTION_DAYS * DAY_MS;
   const expired = new Set(talks.filter((t) => Date.parse(t.eventstart) < cutoff).map((t) => t.slug));
-  const statements = [...expired].map((slug) => env.DB.prepare("DELETE FROM applications WHERE talk = ?").bind(slug));
+  const statements = [...expired].flatMap((slug) =>
+    TABLES.map((table) => env.DB.prepare(`DELETE FROM ${table} WHERE talk = ?`).bind(slug)),
+  );
 
   const known = [...new Set(talks.map((t) => t.slug))];
   const placeholders = known.map(() => "?").join(", ");
-  statements.push(
-    env.DB.prepare(
-      `DELETE FROM applications WHERE created_at < datetime('now', '-180 days')` +
-        (known.length ? ` AND talk NOT IN (${placeholders})` : ""),
-    ).bind(...known),
-  );
+  for (const table of TABLES) {
+    statements.push(
+      env.DB.prepare(
+        `DELETE FROM ${table} WHERE created_at < datetime('now', '-180 days')` +
+          (known.length ? ` AND talk NOT IN (${placeholders})` : ""),
+      ).bind(...known),
+    );
+  }
   await env.DB.batch(statements);
 }
 
@@ -224,6 +292,10 @@ function sitePath(env: Env, lang: Lang, path: string): string {
 
 function talkPath(env: Env, lang: Lang, talk: string | undefined, error: string): string {
   return sitePath(env, lang, talk ? `/table-talks/${talk}/?error=${error}#apply` : `/table-talks/?error=${error}`);
+}
+
+function feedbackPath(env: Env, lang: Lang, talk: string | undefined, query: string): string {
+  return sitePath(env, lang, `/table-talks/feedback/?${talk ? `talk=${talk}&` : ""}${query}`);
 }
 
 function thanksPath(env: Env, lang: Lang, state: State): string {

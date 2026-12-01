@@ -14,6 +14,7 @@ no IP addresses.
 | --- | --- |
 | `POST /api/apply` | Validates the form, rejects a second application with the same email, stores the row as `confirmed` or `waitlist`, notifies Amin, redirects `303` to the thank-you page |
 | `GET /api/seats?talk=<slug>` | `{ "confirmed": n, "waitlist": w }`, used for "n of 7 seats taken · w on the waitlist"; at 7 the form switches to "Join the waitlist" |
+| `POST /api/feedback` | Anonymous feedback after a session (see [Feedback](#feedback)): stores it, notifies Amin, redirects `303` back to the form with `sent=1` |
 | anything else | `404` |
 
 The Worker reads `https://aminrb.me/table-talks/index.json` (cached for five
@@ -158,10 +159,40 @@ from a terminal.
      "UPDATE applications SET state = 'no_show' WHERE id IN (...)"
    ```
 
+## Feedback
+
+After a session, share the feedback form in the Meet chat (and later by email):
+
+```text
+https://aminrb.me/fa/table-talks/feedback/?talk=<slug>   # Persian session
+https://aminrb.me/table-talks/feedback/?talk=<slug>      # English session
+```
+
+It is anonymous (no name, email or IP address) and every question is optional: how useful it
+was (1-5), a takeaway or decision they leave with, whether that takeaway may be shared without
+a name in the public summary, what to keep or change, and a topic idea. The Worker accepts it
+from the session's `eventstart` until the rows are deleted 90 days later, and rejects an empty
+form. Each response is stored in the `feedback` table and sent to Amin on Telegram.
+
+In the bot, **Feedback** (or `/feedback`) lists the sessions; tap one, or send
+`/feedback <slug>`, for everything people wrote, grouped by question. Takeaways marked as
+shareable come first, ready for the channel post and the `status: done` summary on the session
+page. Never quote the ones under "not to share".
+
+The same from a terminal:
+
+```sh
+npx wrangler d1 execute DB --remote --command \
+  "SELECT rating, takeaway, share, improve, topic FROM feedback WHERE talk = '<slug>' ORDER BY id"
+```
+
+The table is in `schema.sql`. Running it again (`npx wrangler d1 execute DB --remote --file
+schema.sql`) only creates what is missing.
+
 ## Retention
 
-The form promises deletion 90 days after the session. A daily Cron Trigger
-(included in the Workers free plan) deletes rows of sessions whose `eventstart`
+The forms promise deletion 90 days after the session. A daily Cron Trigger
+(included in the Workers free plan) deletes applications and feedback of sessions whose `eventstart`
 is more than 90 days ago, and rows older than 180 days whose session is no
 longer on the site.
 

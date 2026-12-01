@@ -89,3 +89,61 @@ export function validate(form: FormLike): Validation {
     },
   };
 }
+
+// Feedback after a session, from layouts/table-talks/feedback.html. Anonymous: no name or
+// email. Every question is optional, but an empty form is rejected.
+
+export const FEEDBACK_LIMITS = {
+  improve: 1500,
+  takeaway: 1500,
+  topic: 300,
+} as const;
+
+export interface Feedback {
+  talk: string;
+  lang: Lang;
+  rating: number | null; // 1-5, null when skipped
+  improve: string; // what to keep or change next time
+  takeaway: string; // a takeaway or decision they leave with
+  share: boolean; // the takeaway may be quoted, without a name, in the public summary
+  topic: string; // a question for a future table talk
+}
+
+export type FeedbackValidation = { ok: true; value: Feedback } | { ok: false; talk?: string; lang: Lang };
+
+function feedbackText(form: FormLike, field: keyof typeof FEEDBACK_LIMITS): string | null {
+  const raw = form.get(field);
+  const value = typeof raw === "string" ? raw.trim().replace(/\r\n?/g, "\n") : "";
+  return value.length > FEEDBACK_LIMITS[field] ? null : value;
+}
+
+export function validateFeedback(form: FormLike): FeedbackValidation {
+  const talk = form.get("talk");
+  const rawLang = form.get("lang");
+  const lang = parseLang(rawLang);
+  if (!isSlug(talk)) return { ok: false, lang };
+  if (rawLang !== "en" && rawLang !== "fa") return { ok: false, talk, lang };
+
+  const rawRating = form.get("rating");
+  const rating = typeof rawRating === "string" && rawRating !== "" ? rawRating : null;
+  if (rating !== null && !/^[1-5]$/.test(rating)) return { ok: false, talk, lang };
+
+  const improve = feedbackText(form, "improve");
+  const takeaway = feedbackText(form, "takeaway");
+  const topic = feedbackText(form, "topic");
+  if (improve === null || takeaway === null || topic === null) return { ok: false, talk, lang };
+  if (rating === null && !improve && !takeaway && !topic) return { ok: false, talk, lang };
+
+  return {
+    ok: true,
+    value: {
+      talk,
+      lang,
+      rating: rating === null ? null : Number(rating),
+      improve,
+      takeaway,
+      share: takeaway !== "" && form.get("share") === "1",
+      topic,
+    },
+  };
+}

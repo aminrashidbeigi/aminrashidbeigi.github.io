@@ -7,9 +7,11 @@
 // Edit of a published post -> the bot asks whether to update the blog copy
 // Publish               -> page bundle committed to GitHub, the Pages workflow deploys it
 // /apps, application buttons -> table talk applications (see applications.ts)
+// /feedback, feedback buttons -> anonymous feedback after a session (see feedback.ts)
 
 import { commitFiles, type FileChange } from "./github";
 import * as applications from "./applications";
+import * as feedback from "./feedback";
 import { buildPost, TOPICS, type Entity, type Part } from "./post";
 
 export interface Env {
@@ -81,14 +83,18 @@ const NOT_POSTS = ["poll", "sticker", "dice", "location", "venue", "contact", "g
 
 // The keyboard under the chat, so nothing has to be remembered, and the same commands in
 // Telegram's "/" menu.
-const KEYS = { apps: "Table talks", status: "Blog posts", help: "Help" };
+const KEYS = { apps: "Table talks", feedback: "Feedback", status: "Blog posts", help: "Help" };
 const KEYBOARD = {
-  keyboard: [[{ text: KEYS.apps }, { text: KEYS.status }, { text: KEYS.help }]],
+  keyboard: [
+    [{ text: KEYS.apps }, { text: KEYS.feedback }],
+    [{ text: KEYS.status }, { text: KEYS.help }],
+  ],
   resize_keyboard: true,
   is_persistent: true,
 };
 const COMMANDS = [
   { command: "apps", description: "Table talk applications" },
+  { command: "feedback", description: "Table talk feedback" },
   { command: "status", description: "Blog posts waiting, queued, published" },
   { command: "help", description: "What this bot does and how to use it" },
 ];
@@ -129,6 +135,8 @@ async function handle(update: Update, env: Env, ctx: ExecutionContext): Promise<
     await edited(env, update.edited_channel_post);
   } else if (update.message && isOwner(update.message.from?.id, env) && update.message.chat.type === "private") {
     await ownerMessage(env, ctx, update.message);
+  } else if (update.callback_query && feedback.isFeedbackCallback(update.callback_query.data)) {
+    await feedbackButton(env, update.callback_query);
   } else if (update.callback_query && applications.isApplicationCallback(update.callback_query.data)) {
     await applicationButton(env, update.callback_query);
   } else if (update.callback_query) {
@@ -145,6 +153,9 @@ async function ownerMessage(env: Env, ctx: ExecutionContext, msg: Message): Prom
   } else if (msg.text === KEYS.apps || msg.text?.startsWith("/apps")) {
     const reply = await applications.command(env.TALKS_DB, msg.text === KEYS.apps ? "/apps" : msg.text, env.SITE_ORIGIN);
     await tg(env, "sendMessage", { chat_id: env.OWNER_ID, link_preview_options: { is_disabled: true }, ...reply });
+  } else if (msg.text === KEYS.feedback || msg.text?.startsWith("/feedback")) {
+    const talk = msg.text === KEYS.feedback ? undefined : msg.text.trim().split(/\s+/)[1];
+    await sendFeedback(env, talk);
   } else if (msg.text === KEYS.status || msg.text?.startsWith("/status")) {
     await status(env);
   } else {
@@ -166,6 +177,9 @@ async function help(env: Env): Promise<void> {
       `Applications per session. Tap a session to see everyone, tap a person to confirm, ` +
       `move to the waitlist, decline or mark a no-show. The first seats fill automatically, ` +
       `later applicants go to the waitlist.\n\n` +
+      `${KEYS.feedback}\n` +
+      `Anonymous feedback after each session: ratings, what to keep or change, takeaways ` +
+      `(the ones people allowed to share are grouped for the channel summary) and topic ideas.\n\n` +
       `${KEYS.status}\n` +
       `New posts in @${env.CHANNEL} come here as questions: pick a topic to publish on the blog, or skip. ` +
       `This shows what is waiting and re-asks anything stuck.\n\n` +
@@ -344,6 +358,23 @@ async function callback(env: Env, ctx: ExecutionContext, query: CallbackQuery): 
     if (questionId) await edit(env, questionId, `Kept the blog copy of ${await linkFor(env, key)} as it was.`);
   }
   await tg(env, "answerCallbackQuery", { callback_query_id: query.id, text: note });
+}
+
+// /feedback lists the sessions with feedback; /feedback <slug> sends one session's report.
+async function sendFeedback(env: Env, talk: string | undefined): Promise<void> {
+  if (!talk) {
+    const reply = await feedback.sessions(env.TALKS_DB);
+    await tg(env, "sendMessage", { chat_id: env.OWNER_ID, link_preview_options: { is_disabled: true }, ...reply });
+    return;
+  }
+  for (const text of await feedback.sessionReport(env.TALKS_DB, talk)) await say(env, text);
+}
+
+async function feedbackButton(env: Env, query: CallbackQuery): Promise<void> {
+  await tg(env, "answerCallbackQuery", { callback_query_id: query.id });
+  const parsed = feedback.parseFeedbackCallback(query.data);
+  if (!isOwner(query.from.id, env) || !parsed) return;
+  await sendFeedback(env, parsed.talk ?? undefined);
 }
 
 async function applicationButton(env: Env, query: CallbackQuery): Promise<void> {

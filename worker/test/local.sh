@@ -59,14 +59,40 @@ grep -qi "access-control-allow-origin: http://localhost:$SITE_PORT" "$STATE/h" &
 code=$(curl -s -o /dev/null -w '%{http_code}' "$WORKER/other")
 [ "$code" = 404 ] && echo "ok    other paths -> 404" || { echo "FAIL  other paths -> $code"; failures=$((failures + 1)); }
 
+feedback() { # expected-location-suffix, form fields...
+  expected=$1; shift
+  location=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$@" "$WORKER/feedback")
+  case "$location" in
+    "303 http://localhost:$SITE_PORT$expected") echo "ok    $expected" ;;
+    *) echo "FAIL  expected 303 $expected, got $location"; failures=$((failures + 1)) ;;
+  esac
+}
+echo "feedback, full";          feedback "/fa/table-talks/feedback/?talk=done-talk&sent=1"     -d talk=done-talk -d lang=fa -d rating=4 -d improve=More -d takeaway=Pair -d share=1 -d topic=On-call
+echo "feedback, rating only";   feedback "/table-talks/feedback/?talk=done-talk&sent=1"        -d talk=done-talk -d lang=en -d rating=5
+echo "feedback, empty";         feedback "/fa/table-talks/feedback/?talk=done-talk&error=1"    -d talk=done-talk -d lang=fa -d improve=" "
+echo "feedback, bad rating";    feedback "/fa/table-talks/feedback/?talk=done-talk&error=1"    -d talk=done-talk -d lang=fa -d rating=9
+echo "feedback, not started";   feedback "/fa/table-talks/feedback/?talk=open-talk&error=closed" -d talk=open-talk -d lang=fa -d rating=4
+echo "feedback, past 90 days";  feedback "/table-talks/feedback/?talk=old-talk&error=closed"   -d talk=old-talk -d lang=en -d rating=4
+echo "feedback, unknown talk";  feedback "/fa/table-talks/feedback/?talk=no-such-talk&error=closed" -d talk=no-such-talk -d lang=fa -d rating=4
+echo "feedback, trap field";    feedback "/fa/table-talks/feedback/?talk=done-talk&sent=1"     -d talk=done-talk -d lang=fa -d rating=1 -d website=http://spam.example
+stored=$(sql "SELECT talk, lang, rating, improve, takeaway, share, topic FROM feedback ORDER BY id")
+[ "$stored" = "[{'talk': 'done-talk', 'lang': 'fa', 'rating': 4, 'improve': 'More', 'takeaway': 'Pair', 'share': 1, 'topic': 'On-call'}, {'talk': 'done-talk', 'lang': 'en', 'rating': 5, 'improve': '', 'takeaway': '', 'share': 0, 'topic': ''}]" ] \
+  && echo "ok    feedback stored, rejected and trap responses not stored" || { echo "FAIL  feedback rows $stored"; failures=$((failures + 1)); }
+
 echo "retention cleanup"
 sql "INSERT INTO applications (talk, lang, email, created_at) VALUES
   ('old-talk', 'en', 'old', datetime('now', '-200 days')),
   ('gone-talk', 'en', 'orphan', datetime('now', '-200 days')),
   ('gone-talk', 'en', 'recent-orphan', datetime('now', '-10 days'))" >/dev/null
+sql "INSERT INTO feedback (talk, lang, rating, topic, created_at) VALUES
+  ('old-talk', 'en', 3, 'old', datetime('now', '-200 days')),
+  ('gone-talk', 'en', 3, 'orphan', datetime('now', '-200 days'))" >/dev/null
 curl -s -o /dev/null "http://localhost:$WORKER_PORT/__scheduled?cron=17+3+*+*+*"
 left=$(sql "SELECT email FROM applications WHERE email IN ('old', 'orphan', 'recent-orphan', 'sara@example.com') ORDER BY email")
 [ "$left" = "[{'email': 'recent-orphan'}, {'email': 'sara@example.com'}]" ] && echo "ok    cleanup kept recent rows, deleted expired ones" || { echo "FAIL  cleanup left $left"; failures=$((failures + 1)); }
+
+left=$(sql "SELECT topic FROM feedback WHERE topic IN ('old', 'orphan', 'On-call') ORDER BY topic")
+[ "$left" = "[{'topic': 'On-call'}]" ] && echo "ok    cleanup deleted expired feedback" || { echo "FAIL  feedback cleanup left $left"; failures=$((failures + 1)); }
 
 echo
 [ "$failures" -eq 0 ] && echo "all local checks passed" || { echo "$failures local check(s) failed"; exit 1; }

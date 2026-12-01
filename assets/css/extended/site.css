@@ -335,3 +335,52 @@
     color: var(--secondary);
     font-size: 14px;
 }
+
+.feedback-session {
+    margin-top: 6px;
+    color: var(--secondary);
+}
+
+.feedback-rating {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    color: var(--primary);
+    font-size: 15px;
+}
+
+.feedback-rating legend {
+    padding: 0;
+    margin-bottom: 4px;
+}
+
+.feedback-rating div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+}
+
+.feedback-rating small {
+    color: var(--secondary);
+    font-size: 13px;
+}
+
+.apply-form .feedback-rating label,
+.apply-form .feedback-share {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.apply-form .feedback-rating input,
+.apply-form .feedback-share input {
+    width: auto;
+}
+
+.feedback-sent {
+    font-weight: 600;
+}
+
+.apply-form [hidden] {
+    display: none;
+}

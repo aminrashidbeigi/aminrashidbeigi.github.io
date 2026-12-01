@@ -171,3 +171,39 @@
 
 - id: book_intro_cal
   translation: "Open the booking page"
+
+- id: feedback_which
+  translation: "Which session were you at?"
+
+- id: feedback_rating
+  translation: "How useful was it for you?"
+
+- id: feedback_rating_scale
+  translation: "1 = not useful, 5 = very useful"
+
+- id: feedback_takeaway
+  translation: "Is there a takeaway or decision you are leaving with?"
+
+- id: feedback_share
+  translation: "You can share my takeaway, without any name, in the summary for people who couldn't join."
+
+- id: feedback_improve
+  translation: "What should I keep, or change, for the next one?"
+
+- id: feedback_topic
+  translation: "A question you would like a future table talk to be about"
+
+- id: feedback_privacy
+  translation: "Anonymous: I don't ask for your name or email, and every question is optional. Answers are deleted automatically 90 days after the session."
+
+- id: feedback_submit
+  translation: "Send feedback"
+
+- id: feedback_sent
+  translation: "Thank you! I read every answer and use them to make the next table better."
+
+- id: feedback_error
+  translation: "Please answer at least one question, and keep each answer within its length limit."
+
+- id: feedback_error_closed
+  translation: "Feedback for this session is not open yet, or is already closed."

@@ -171,3 +171,39 @@
 
 - id: book_intro_cal
   translation: "باز کردن صفحهٔ رزرو"
+
+- id: feedback_which
+  translation: "در کدوم جلسه بودی؟"
+
+- id: feedback_rating
+  translation: "چقدر برات مفید بود؟"
+
+- id: feedback_rating_scale
+  translation: "۱ = مفید نبود، ۵ = خیلی مفید بود"
+
+- id: feedback_takeaway
+  translation: "نکته یا تصمیمی هست که از این جلسه با خودت می‌بری؟"
+
+- id: feedback_share
+  translation: "می‌تونی این نکته رو بدون اسم، توی خلاصهٔ جلسه برای کسایی که نتونستن بیان منتشر کنی."
+
+- id: feedback_improve
+  translation: "چه چیزی رو برای جلسه‌های بعدی نگه دارم یا تغییر بدم؟"
+
+- id: feedback_topic
+  translation: "دوست داری یکی از میزگردهای بعدی دربارهٔ چه سؤالی باشه؟"
+
+- id: feedback_privacy
+  translation: "ناشناسه: اسم یا ایمیلت رو نمی‌پرسم و همهٔ سؤال‌ها اختیاری‌ان. جواب‌ها ۹۰ روز بعد از جلسه خودکار پاک می‌شن."
+
+- id: feedback_submit
+  translation: "ارسال بازخورد"
+
+- id: feedback_sent
+  translation: "ممنون! همهٔ جواب‌ها رو می‌خونم و ازشون برای بهتر کردن جلسه‌های بعدی استفاده می‌کنم."
+
+- id: feedback_error
+  translation: "حداقل به یکی از سؤال‌ها جواب بده و هر جواب رو در حد مجاز نگه دار."
+
+- id: feedback_error_closed
+  translation: "فرم بازخورد این جلسه هنوز باز نشده یا بسته شده."
