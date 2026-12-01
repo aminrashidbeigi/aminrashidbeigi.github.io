@@ -21,7 +21,7 @@ params:
   description: >-
     Amin Rashidbeigi is a software engineer and former Engineering Manager in Berlin.
     He writes about building software and leading engineering teams, and mentors software engineers,
-    in Persian or English, through interviews, moving abroad (for example from Iran to Germany)
+    in Persian, English or Kurdish, through interviews, moving abroad (for example from Iran to Germany)
     and the step into leadership.
   author: Amin Rashidbeigi
   # Who the site is about. Used for the Person / Service structured data (layouts/partials/templates/schema_json.html).
@@ -34,7 +34,7 @@ params:
     worksFor: "Delivery Hero"
     alumniOf: "Amirkabir University of Technology"
     homeLocation: "Berlin, Germany"
-    languages: ["fa", "en"]
+    languages: ["fa", "en", "ku"]
     knowsAbout:
       - Software engineering
       - Backend engineering
@@ -43,7 +43,8 @@ params:
       - Career mentoring for software engineers
       - Technical and system design interviews
       - Moving from Iran to Germany as a software engineer
-    # Profiles that are not in socialIcons but should be linked to this person.
+    # Profiles that are not in socialIcons but belong to this person. Used only in hidden places
+    # (Person structured data, llms.txt), never on the mentoring page: ADPList sessions are free.
     sameAs:
       - "https://adplist.org/mentors/amin-rashidbeigi"
   comments: false
@@ -167,7 +168,7 @@ languages:
       author: امین رشیدبیگی
       description: >-
         امین رشیدبیگی، مهندس نرم‌افزار و مدیر مهندسی سابق، ساکن برلین. دربارهٔ ساختن نرم‌افزار و رهبری
-        تیم‌های مهندسی می‌نویسه و به مهندس‌های نرم‌افزار، به فارسی یا انگلیسی، در مصاحبه، مهاجرت کاری
+        تیم‌های مهندسی می‌نویسه و به مهندس‌های نرم‌افزار، به فارسی، انگلیسی یا کردی، در مصاحبه، مهاجرت کاری
         (مثلاً از ایران به آلمان) و رسیدن به نقش‌های لیدرشیپ کمک می‌کنه.
       profileMode:
         enabled: false

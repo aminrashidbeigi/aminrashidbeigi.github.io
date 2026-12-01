@@ -77,8 +77,8 @@
   "description" $desc
   "url" .Permalink
   "inLanguage" .Language.Lang
-  "provider" $person
-  "availableLanguage" (slice "fa" "en")
+  "provider" (merge $person (dict "sameAs" (complement site.Params.person.sameAs $person.sameAs)))
+  "availableLanguage" site.Params.person.languages
   "areaServed" (slice "Worldwide" "Germany" "Iran" "Europe")
   "audience" (dict "@type" "Audience" "audienceType" "Software engineers, tech leads and engineering managers")
   "offers" $offers

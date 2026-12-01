@@ -1,6 +1,6 @@
 ---
-title: Mentoring for software engineers
-description: "One-to-one career mentoring for software engineers, in Persian or English, from a former Engineering Manager in Berlin: growing into bigger roles, moving into management, moving from Iran to Germany or elsewhere in Europe, and interview prep. Start with a free intro call."
+title: Mentoring for Software Engineers
+description: "One-to-one career mentoring for software engineers, in Persian, English or Kurdish, from a former Engineering Manager in Berlin: growing into bigger roles, moving into management, moving from Iran to Germany or elsewhere in Europe, and interview prep. Start with a free intro call."
 cover:
   image: /og/mentoring.png
   hidden: true
@@ -13,9 +13,10 @@ ShowToc: false
 aliases:
 - /ways-i-can-help/
 metaAuthorOnly: true
+hideDescription: true
 faq:
 - q: Which language are sessions in?
-  a: Persian or English, whichever you prefer.
+  a: Persian, English or Kurdish, whichever you prefer.
 - q: I live in Iran. Can I book a session?
   a: Yes. Sessions are online. If paying for a session is a problem from Iran, book the free intro call and we will talk about it.
 - q: Can you help me move to Germany as a software engineer?
@@ -23,12 +24,10 @@ faq:
 - q: What time zone are sessions in?
   a: I live in Berlin. The booking page shows the free times in your own time zone.
 - q: What is the free intro call?
-  a: Twenty minutes, once per person, to agree a plan together. It is not a mentoring session.
-- q: How much does mentoring cost?
-  a: The intro call is free. A single 60-minute session is €49.90, and the interview prep and ongoing mentoring packages cost less per session. All prices are under [Offers](#offers).
+  a: Twenty minutes, once per person, to get to know each other and agree on a plan. If it turns out I am not the right person to help, I will try to point you to someone who is.
 ---
 
-Mentoring, for me, is about career growth. Over the years I have been an engineer, a tech lead and an Engineering Manager, interviewed and hired people, and worked in Iran and then in Germany, where I live in Berlin. In our sessions I draw on all of that to help you work out your next step. Sessions are one to one and online, in Persian or English.
+Mentoring, for me, is about career growth. Over the years I have been an engineer, a tech lead and an Engineering Manager, interviewed and hired people, and worked in Iran and then in Germany, where I live in Berlin. In our sessions I draw on all of that to help you work out your next step. Sessions are one to one and online, in Persian, English or Kurdish.
 
 About ten years in engineering · SnappMarket, Divar (Engineering Manager), CHECK24, Delivery Hero
 
@@ -47,8 +46,6 @@ About ten years in engineering · SnappMarket, Divar (Engineering Manager), CHEC
 
 {{< offers >}}
 
-{{< testimonials >}}
-
 <!--
 ## Who it isn't for
 
@@ -56,14 +53,14 @@ About ten years in engineering · SnappMarket, Divar (Engineering Manager), CHEC
 - Having someone write your CV for you.
 -->
 
-## Questions and answers
-
-{{< faq >}}
-
-<!-- TODO(amin): add to the faq front matter once answered: where we meet (Google Meet?), rescheduling and cancellation -->
-
 ## Book a free intro call {#book}
 
 {{< cal offer="intro" fallback="false" >}}
 
 {{< book-button to="cal" >}}
+
+## Questions and answers
+
+{{< faq >}}
+
+<!-- TODO(amin): add to the faq front matter once answered: where we meet (Google Meet?), rescheduling and cancellation -->

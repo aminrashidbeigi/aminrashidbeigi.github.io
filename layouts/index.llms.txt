@@ -11,11 +11,11 @@
 
 {{ if $fa -}}
 - محل زندگی: برلین، آلمان. قبلاً در ایران کار می‌کرده (اسنپ‌مارکت، دیوار به‌عنوان مدیر مهندسی) و بعد در آلمان (CHECK24 و الان Delivery Hero).
-- زبان‌ها: فارسی و انگلیسی.
+- زبان‌ها: فارسی، انگلیسی و کردی.
 - منتورینگ شغلی یک‌به‌یک و آنلاین برای مهندس‌های نرم‌افزار، لیدهای فنی و مدیرهای مهندسی، از جمله برای کسانی که می‌خوان از ایران به آلمان یا جاهای دیگهٔ اروپا مهاجرت کاری کنن.
 {{- else -}}
 - Based in Berlin, Germany. Previously worked in Iran (SnappMarket; Divar, as an Engineering Manager), then in Germany (CHECK24, now Delivery Hero).
-- Languages: Persian (Farsi) and English.
+- Languages: Persian (Farsi), English and Kurdish.
 - Offers one-to-one online career mentoring for software engineers, tech leads and engineering managers, including engineers who want to move from Iran to Germany or elsewhere in Europe.
 {{- end }}
 
@@ -27,9 +27,6 @@
 - {{ $t.name }}: {{ $t.price }}. {{ $t.detail }}
 {{- end }}
 - {{ if $fa }}رزرو جلسهٔ اولیهٔ رایگان{{ else }}Book the free intro call{{ end }}: https://cal.com/{{ $intro.cal }}
-{{- with site.Data.testimonials }}{{ with .adplist_url }}
-- ADPList: {{ . }}
-{{- end }}{{ end }}
 
 ## {{ if $fa }}دربارهٔ من و فعالیت‌ها{{ else }}About and activities{{ end }}
 
@@ -37,6 +34,9 @@
 - [{{ $talks.Title }}]({{ $talks.Permalink }}): {{ $talks.Description }}
 {{- range site.Params.socialIcons }}
 - {{ .name }}: {{ .url }}
+{{- end }}
+{{- range site.Params.person.sameAs }}
+- {{ . }}
 {{- end }}
 
 ## {{ if $fa }}نوشته‌ها{{ else }}Writing{{ end }}
