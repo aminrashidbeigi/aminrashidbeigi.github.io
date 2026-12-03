@@ -208,16 +208,15 @@ https://aminrb.me/fa/mentoring/testimonial/?name=سارا   # Persian form
 
 The page is not linked from the site, not in the sitemap and `noindex`. It asks for their name
 and four questions (where they were before and why they booked, what we worked on, what changed
-afterwards, who they would recommend it to), then the testimonial in their own words, which is
-optional: left empty, Amin writes a short version from the answers. They also choose how their name
-appears (full name, first name and initial, or no name), and can add their role and city and a
-LinkedIn link. Consent to publish is required. At least one of the first three questions or the
-text in their own words must be answered. Answers can be in any language.
+afterwards, who they would recommend it to); Amin writes the short testimonial from the answers.
+They also choose how their name appears (full name, first name and initial, or no name), and can
+add their role and city and a LinkedIn link. Consent to publish is required, and at least one of
+the first three questions must be answered.
 
 Each response is stored in the `testimonials` table (no IP address or time of day) and sent to
 Amin on Telegram, split over several messages when long. Nothing is published by itself:
 
-1. Write the final 2-4 sentences from their words (before, what we did, after).
+1. Write the final 2-4 sentences from their answers, in their words (before, what we did, after).
 2. Send it to them and get their OK.
 3. Add it to `items` in `data/testimonials.yaml`. The `testimonials` shortcode on the mentoring
    page (both languages) shows the section once there is at least one.
@@ -226,7 +225,7 @@ From a terminal:
 
 ```sh
 npx wrangler d1 execute DB --remote --command \
-  "SELECT id, created_at, name, display, role, link, situation, worked, outcome, recommend, quote FROM testimonials ORDER BY id DESC"
+  "SELECT id, created_at, name, display, role, link, situation, worked, outcome, recommend FROM testimonials ORDER BY id DESC"
 ```
 
 Testimonials are permanent: the daily retention cleanup never touches the `testimonials` table, and

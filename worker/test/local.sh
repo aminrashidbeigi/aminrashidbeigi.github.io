@@ -98,14 +98,14 @@ testimonial() { # expected-location-suffix, form fields...
     *) echo "FAIL  expected 303 $expected, got $location"; failures=$((failures + 1)) ;;
   esac
 }
-echo "testimonial, full";       testimonial "/fa/mentoring/testimonial/?sent=1"  -d lang=fa -d name=Sara -d situation=Stuck -d worked=CV -d outcome=Offer -d recommend=Engineers -d quote=Useful -d display=short -d role="Engineer, Berlin" -d link=https://www.linkedin.com/in/sara -d consent=1
-echo "testimonial, quote only"; testimonial "/mentoring/testimonial/?sent=1"     -d lang=en -d name=Omid -d quote=Useful -d display=anonymous -d consent=1
+echo "testimonial, full";       testimonial "/fa/mentoring/testimonial/?sent=1"  -d lang=fa -d name=Sara -d situation=Stuck -d worked=CV -d outcome=Offer -d recommend=Engineers -d display=short -d role="Engineer, Berlin" -d link=https://www.linkedin.com/in/sara -d consent=1
+echo "testimonial, one answer"; testimonial "/mentoring/testimonial/?sent=1"     -d lang=en -d name=Omid -d worked=Interviews -d display=anonymous -d consent=1
 echo "testimonial, no answer";  testimonial "/mentoring/testimonial/?error=1"    -d lang=en -d name=Omid -d recommend=All -d display=full -d consent=1
 echo "testimonial, no consent"; testimonial "/fa/mentoring/testimonial/?error=1" -d lang=fa -d name=Sara -d outcome=Offer -d display=full
 echo "testimonial, bad link";   testimonial "/mentoring/testimonial/?error=1"    -d lang=en -d name=Sara -d outcome=Offer -d display=full -d consent=1 -d link=javascript:alert
 echo "testimonial, trap field"; testimonial "/mentoring/testimonial/?sent=1"     -d lang=en -d name=Bot -d outcome=Spam -d display=full -d consent=1 -d website=http://spam.example
-stored=$(sql "SELECT lang, name, situation, outcome, quote, display, role, link FROM testimonials ORDER BY id")
-[ "$stored" = "[{'lang': 'fa', 'name': 'Sara', 'situation': 'Stuck', 'outcome': 'Offer', 'quote': 'Useful', 'display': 'short', 'role': 'Engineer, Berlin', 'link': 'https://www.linkedin.com/in/sara'}, {'lang': 'en', 'name': 'Omid', 'situation': '', 'outcome': '', 'quote': 'Useful', 'display': 'anonymous', 'role': '', 'link': ''}]" ] \
+stored=$(sql "SELECT lang, name, situation, worked, outcome, display, role, link FROM testimonials ORDER BY id")
+[ "$stored" = "[{'lang': 'fa', 'name': 'Sara', 'situation': 'Stuck', 'worked': 'CV', 'outcome': 'Offer', 'display': 'short', 'role': 'Engineer, Berlin', 'link': 'https://www.linkedin.com/in/sara'}, {'lang': 'en', 'name': 'Omid', 'situation': '', 'worked': 'Interviews', 'outcome': '', 'display': 'anonymous', 'role': '', 'link': ''}]" ] \
   && echo "ok    testimonials stored, rejected and trap responses not stored" || { echo "FAIL  testimonial rows $stored"; failures=$((failures + 1)); }
 
 echo "retention cleanup"

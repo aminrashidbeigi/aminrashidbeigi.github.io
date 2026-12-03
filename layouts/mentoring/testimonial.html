@@ -1,8 +1,7 @@
 {{- define "main" }}
 {{- /* Testimonial form for people Amin mentored: /mentoring/testimonial/?name=<first name>.
      Amin sends the link himself; ?name= fills in the name and greets them. Posts to the Worker.
-     The four questions are the material for the final text; the last box is the testimonial in
-     their own words, or left empty for Amin to write and send them to approve. */ -}}
+     Amin writes the short testimonial from the four answers and sends it to them to approve. */ -}}
 <article class="post-single">
   <header class="post-header">
     <h1 class="post-title">{{ .Title }}</h1>
@@ -27,9 +26,6 @@
           <small class="hint">{{ i18n "testimonial_outcome_hint" }}</small>
           <textarea name="outcome" rows="3" maxlength="1500"></textarea></label>
         <label><span>{{ i18n "testimonial_recommend" }}</span> <textarea name="recommend" rows="2" maxlength="600"></textarea></label>
-        <label><span>{{ i18n "testimonial_quote" }} <span class="optional">{{ i18n "optional" }}</span></span>
-          <small class="hint">{{ i18n "testimonial_quote_hint" }}</small>
-          <textarea name="quote" rows="4" maxlength="1500"></textarea></label>
         <fieldset class="choice-group">
           <legend>{{ i18n "testimonial_display" }}</legend>
           {{- range slice "full" "short" "anonymous" }}
@@ -112,8 +108,8 @@
       box.hidden = false;
     }
 
-    // As the Worker checks: an answer to one of the first three questions, or the text in their own words.
-    var answers = ["situation", "worked", "outcome", "quote"].map(function (k) { return form.elements[k]; });
+    // As the Worker checks: an answer to at least one of the first three questions.
+    var answers = ["situation", "worked", "outcome"].map(function (k) { return form.elements[k]; });
     form.addEventListener("submit", function (event) {
       var answered = answers.some(function (f) { return f.value.trim() !== ""; });
       if (!answered) {

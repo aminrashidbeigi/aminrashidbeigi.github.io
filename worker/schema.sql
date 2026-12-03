@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS testimonials (
   worked     TEXT NOT NULL DEFAULT '',  -- what we worked on, and what was most useful
   outcome    TEXT NOT NULL DEFAULT '',  -- what changed afterwards
   recommend  TEXT NOT NULL DEFAULT '',  -- who they would recommend the sessions to
-  quote      TEXT NOT NULL DEFAULT '',  -- the testimonial in their own words, '' to leave it to Amin
+  quote      TEXT NOT NULL DEFAULT '',  -- no longer asked (the form dropped it); always ''
   display    TEXT NOT NULL,             -- full | short (first name and initial) | anonymous
   role       TEXT NOT NULL DEFAULT '',  -- role and where they are based
   link       TEXT NOT NULL DEFAULT '',  -- LinkedIn or another profile

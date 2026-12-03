@@ -22,10 +22,8 @@ export function alertMessages(t: Testimonial): string[] {
     ["What we worked on, most useful", t.worked],
     ["What changed afterwards", t.outcome],
     ["Would recommend to", t.recommend],
-    ["In their own words", t.quote],
   ];
   for (const [label, text] of answers) if (text) blocks.push(`${label}:\n${text}`);
-  if (!t.quote) blocks.push("No text in their own words: write a short version and send it to them to approve.");
   return split(blocks);
 }
 

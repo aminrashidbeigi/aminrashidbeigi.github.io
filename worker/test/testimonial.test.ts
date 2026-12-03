@@ -17,7 +17,6 @@ describe("validateTestimonial", () => {
         worked: "CV",
         outcome: "Senior offer",
         recommend: "Engineers in Iran",
-        quote: "Very useful",
         role: "Backend Engineer, Berlin",
         link: "https://www.linkedin.com/in/sara",
       }),
@@ -31,7 +30,6 @@ describe("validateTestimonial", () => {
         worked: "CV",
         outcome: "Senior offer",
         recommend: "Engineers in Iran",
-        quote: "Very useful",
         display: "short",
         role: "Backend Engineer, Berlin",
         link: "https://www.linkedin.com/in/sara",
@@ -39,9 +37,8 @@ describe("validateTestimonial", () => {
     });
   });
 
-  it("accepts a single answer, or only the text in their own words", () => {
-    expect(validateTestimonial(form({ outcome: "Senior offer" })).ok).toBe(true);
-    expect(validateTestimonial(form({ quote: "Very useful" })).ok).toBe(true);
+  it("accepts a single answer to one of the first three questions", () => {
+    for (const field of ["situation", "worked", "outcome"]) expect(validateTestimonial(form({ [field]: "x" })).ok).toBe(true);
   });
 
   it("rejects a response with no answer (who to recommend to alone is not enough)", () => {
@@ -78,27 +75,25 @@ describe("alertMessages", () => {
     worked: "",
     outcome: "Senior offer",
     recommend: "",
-    quote: "",
     display: "full" as const,
     role: "",
     link: "",
   };
 
-  it("lists the answers given and says when the text is left to Amin", () => {
+  it("lists only the answers given", () => {
     const [text, ...rest] = alertMessages(base);
     expect(rest).toEqual([]);
     expect(text).toContain("New testimonial from Sara");
     expect(text).toContain("Show as: full name");
     expect(text).toContain("What changed afterwards:\nSenior offer");
     expect(text).not.toContain("Before, and why they booked");
-    expect(text).toContain("write a short version");
   });
 
   it("splits long responses to fit Telegram's limit", () => {
     const long = "x".repeat(TESTIMONIAL_LIMITS.situation);
-    const messages = alertMessages({ ...base, situation: long, worked: long, outcome: long, quote: long });
+    const messages = alertMessages({ ...base, situation: long, worked: long, outcome: long });
     expect(messages.length).toBeGreaterThan(1);
     for (const m of messages) expect(m.length).toBeLessThanOrEqual(4000);
-    expect(messages.join("").replace(/[^x]/g, "").length).toBeGreaterThanOrEqual(4 * long.length);
+    expect(messages.join("").replace(/[^x]/g, "").length).toBeGreaterThanOrEqual(3 * long.length);
   });
 });

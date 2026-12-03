@@ -216,10 +216,10 @@ async function testimonial(request: Request, env: Env, ctx: ExecutionContext): P
   }
 
   const row = await env.DB.prepare(
-    `INSERT INTO testimonials (lang, name, situation, worked, outcome, recommend, quote, display, role, link, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, date('now')) RETURNING id`,
+    `INSERT INTO testimonials (lang, name, situation, worked, outcome, recommend, display, role, link, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, date('now')) RETURNING id`,
   )
-    .bind(t.lang, t.name, t.situation, t.worked, t.outcome, t.recommend, t.quote, t.display, t.role, t.link)
+    .bind(t.lang, t.name, t.situation, t.worked, t.outcome, t.recommend, t.display, t.role, t.link)
     .first<{ id: number }>();
   if (!row) return redirect(testimonialPath(env, t.lang, "error=1"));
 

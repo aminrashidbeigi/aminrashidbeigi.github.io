@@ -33,6 +33,8 @@ test("the form page is private: noindex and not in the sitemap", async ({ page, 
 test("greets by the name in the link and keeps it in the other language's link", async ({ page }) => {
   await page.goto("/mentoring/testimonial/?name=Sara");
   await expect(page.getByText("Hi Sara, thank you for taking the time.")).toBeVisible();
+  await expect(page.getByText(/whichever language/)).toHaveCount(0);
+  await expect(page.getByText(/in your own words/)).toHaveCount(0);
   await expect(page.getByLabel("Your name")).toHaveValue("Sara");
   await expect(page.locator(".post-meta .i18n_list a")).toHaveAttribute("href", /\/fa\/mentoring\/testimonial\/\?name=Sara$/);
 });
@@ -49,7 +51,6 @@ test("an empty form is stopped in the browser with a message", async ({ page }) 
 test("a full English testimonial is stored and thanked", async ({ page }) => {
   await page.goto("/mentoring/testimonial/?name=UI%20English");
   await fillAnswers(page, "en");
-  await page.getByLabel(/Your testimonial, in your own words/).fill("en quote");
   await page.getByLabel("First name and initial").check();
   await page.getByLabel(/Your role and where you are based/).fill("Backend Engineer, Berlin");
   await page.getByLabel(/LinkedIn profile/).fill("https://www.linkedin.com/in/ui-english");
@@ -57,7 +58,7 @@ test("a full English testimonial is stored and thanked", async ({ page }) => {
   await page.getByRole("button", { name: "Send" }).click();
 
   await expect(page).toHaveURL(/\/mentoring\/testimonial\/\?sent=1$/);
-  await expect(page.getByText("Thank you! I'll read it soon.")).toBeVisible();
+  await expect(page.getByText("Thank you! I'll write a short testimonial from your answers")).toBeVisible();
   await expect(page.getByRole("button", { name: "Send" })).toBeHidden();
 
   expect(rows("name = 'UI English'")).toEqual([
@@ -67,7 +68,6 @@ test("a full English testimonial is stored and thanked", async ({ page }) => {
       worked: "en worked",
       outcome: "en outcome",
       recommend: "en recommend",
-      quote: "en quote",
       display: "short",
       role: "Backend Engineer, Berlin",
       link: "https://www.linkedin.com/in/ui-english",
@@ -100,9 +100,9 @@ test("the Persian form is right to left and stores a Persian answer", async ({ p
   await page.getByRole("button", { name: "ارسال" }).click();
 
   await expect(page).toHaveURL(/\/fa\/mentoring\/testimonial\/\?sent=1$/);
-  await expect(page.getByText("ممنون! به‌زودی می‌خونمش.")).toBeVisible();
+  await expect(page.getByText("ممنون! از جواب‌هات یک متن کوتاه می‌نویسم")).toBeVisible();
   expect(rows("name = 'سارا'")).toEqual([
-    expect.objectContaining({ lang: "fa", outcome: "یک پیشنهاد کاری گرفتم", display: "anonymous", quote: "" }),
+    expect.objectContaining({ lang: "fa", outcome: "یک پیشنهاد کاری گرفتم", display: "anonymous" }),
   ]);
 });
 

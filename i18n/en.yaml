@@ -221,7 +221,7 @@
   translation: "Hi %s,"
 
 - id: testimonial_intro
-  translation: "thank you for taking the time. Your answers help other engineers decide whether mentoring with me is right for them. It takes about five minutes, and you can answer in whichever language you like: Persian, English or Kurdish."
+  translation: "thank you for taking the time. Your answers help other engineers decide whether mentoring with me is right for them. It takes about five minutes."
 
 - id: testimonial_name
   translation: "Your name"
@@ -240,12 +240,6 @@
 
 - id: testimonial_recommend
   translation: "Who would you recommend these sessions to?"
-
-- id: testimonial_quote
-  translation: "Your testimonial, in your own words"
-
-- id: testimonial_quote_hint
-  translation: "Two to four sentences. Skip it if you prefer: I'll write a short version from your answers and send it to you to approve."
 
 - id: testimonial_display
   translation: "How should your name appear?"
@@ -278,7 +272,7 @@
   translation: "Send"
 
 - id: testimonial_sent
-  translation: "Thank you! I'll read it soon. If I write or shorten the text, I'll send it to you to approve before it goes on the site."
+  translation: "Thank you! I'll write a short testimonial from your answers and send it to you to approve before it goes on the site."
 
 - id: testimonial_error
-  translation: "Please write your name, answer at least one of the first three questions or write your testimonial, choose how your name should appear and tick the box at the end."
+  translation: "Please write your name, answer at least one of the first three questions, choose how your name should appear and tick the box at the end."

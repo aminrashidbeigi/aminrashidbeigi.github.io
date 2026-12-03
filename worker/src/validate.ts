@@ -149,8 +149,9 @@ export function validateFeedback(form: FormLike): FeedbackValidation {
 }
 
 // A testimonial from someone Amin mentored, from layouts/mentoring/testimonial.html. Amin sends
-// the link himself. The name, a way to show it and consent to publish are required; the four
-// questions and the testimonial in their own words are optional, but at least one is answered.
+// the link himself and writes the short testimonial from the answers. The name, a way to show it
+// and consent to publish are required; the four questions are optional, but one of the first three
+// is answered.
 
 export const TESTIMONIAL_LIMITS = {
   name: 80,
@@ -158,7 +159,6 @@ export const TESTIMONIAL_LIMITS = {
   worked: 1500, // what we worked on, and what was most useful
   outcome: 1500, // what changed afterwards
   recommend: 600, // who they would recommend the sessions to
-  quote: 1500, // the testimonial in their own words
   role: 100, // role and where they are based, as shown under the quote
   link: 200, // LinkedIn or another profile
 } as const;
@@ -173,7 +173,6 @@ export interface Testimonial {
   worked: string;
   outcome: string;
   recommend: string;
-  quote: string;
   display: Display; // full name | first name and initial | no name
   role: string;
   link: string;
@@ -201,7 +200,7 @@ export function validateTestimonial(form: FormLike): TestimonialValidation {
   const v = fields as Record<keyof typeof TESTIMONIAL_LIMITS, string>;
 
   if (!v.name) return { ok: false, lang };
-  if (!v.situation && !v.worked && !v.outcome && !v.quote) return { ok: false, lang };
+  if (!v.situation && !v.worked && !v.outcome) return { ok: false, lang };
   if (v.link && !LINK.test(v.link)) return { ok: false, lang };
   const display = form.get("display");
   if (!(DISPLAY as readonly unknown[]).includes(display)) return { ok: false, lang };
