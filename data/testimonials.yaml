@@ -8,9 +8,13 @@ stats:
     fa: "جزو ۱۰۰ منتور برتر Back-end (ژوئیه تا سپتامبر ۲۰۲۶)"
   total_people: null          # TODO(amin): everyone mentored, including outside ADPList; hide while null
 items: []
-# - name: ""          # shown only with the person's permission
-#   role: ""
-#   source: adplist   # adplist | direct
-#   original_lang: fa # if shown in the other language, add the "translated" label
-#   en: ""
-#   fa: ""
+# Approved testimonials, shown on the mentoring page (both languages) by the `testimonials`
+# shortcode. They come from /mentoring/testimonial/?name=<first name>: write the final text from
+# the answers (Telegram, or the testimonials table), get the person's OK, then add it here.
+# The stats above are not shown on the site (ADPList stays off the mentoring page).
+# - name: "Sara M."           # as they chose: full name, first name and initial, or leave out for no name
+#   role: "Backend Engineer, Berlin"
+#   link: "https://www.linkedin.com/in/..."   # optional
+#   original_lang: fa          # the language they wrote in; the other language gets a "translated" label
+#   fa: "..."
+#   en: "..."                  # optional translation; without it the English page shows the original

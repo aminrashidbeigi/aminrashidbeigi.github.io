@@ -42,6 +42,8 @@ About ten years in engineering · SnappMarket, Divar (Engineering Manager), CHEC
 - **You want to work abroad, for example moving from Iran to Germany, or you already do**, and want to talk to someone who has made that move.
 - **You are preparing for interviews**: resume review, choosing where to apply, and mock interviews (recruiter, technical, system design and behavioural).
 
+{{< testimonials >}}
+
 ## Offers
 
 {{< offers >}}

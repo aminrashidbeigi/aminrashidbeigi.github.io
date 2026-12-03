@@ -6,7 +6,7 @@ disable_followup: true
 comments: false
 ---
 
-*Last updated: 29 November 2026*
+*Last updated: 3 December 2026*
 
 This page explains what personal data this website (aminrb.me) and the services around it process, why, and for how long. I keep it to what is needed to run the site, the table talks and mentoring. I do not sell data and do not use it for advertising.
 
@@ -55,13 +55,17 @@ After a session you can fill in an anonymous feedback form: how useful it was, a
 
 Intro calls and sessions are booked through **Cal.com**. When you book, Cal.com processes your name, email address, the time you picked and anything you write in the booking form, and adds the booking to my calendar. Sessions take place over video call. I use this data to prepare for and hold the sessions (Art. 6(1)(b) GDPR) and keep notes only as long as we work together, unless the law requires longer (for example, invoices are kept for the period tax law requires).
 
+### Testimonials {#testimonials}
+
+After we have worked together, I may send you a link to a testimonial form. It asks for your name, your answers about our sessions, how your name should appear, and, if you want, your role, where you are based and a LinkedIn link. No IP address is stored, and only the date of the answer, not the time. The answers are stored at **Cloudflare** (Cloudflare D1) and sent to me through **Telegram**. I use them to write a short testimonial, which is published on this site only after you have approved the final text (Art. 6(1)(a) GDPR). I keep your answers until you ask me to remove them; you can withdraw your consent at any time, and I then take the testimonial off the site.
+
 ## Email
 
 If you email me, I use your address and message to reply. Emails are handled by **Google** (Gmail). I delete them when they are no longer needed, unless the law requires me to keep them (Art. 6(1)(b) or (f) GDPR).
 
 ## Transfers outside the EU
 
-Several of the providers above are based in the USA or process data there. GitHub, Cloudflare, Google and Cal.com rely on the EU–US Data Privacy Framework and/or the EU Standard Contractual Clauses. Telegram processes data outside the EU; the transfer of your table talk answers to my Telegram account is part of handling your application.
+Several of the providers above are based in the USA or process data there. GitHub, Cloudflare, Google and Cal.com rely on the EU–US Data Privacy Framework and/or the EU Standard Contractual Clauses. Telegram processes data outside the EU; the transfer of your table talk or testimonial answers to my Telegram account is part of handling your application or testimonial.
 
 ## Your rights
 

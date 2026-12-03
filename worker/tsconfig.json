@@ -9,5 +9,7 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["src", "test"]
+  "include": ["src", "test"],
+  // Browser tests run in Node and Chrome, not a Worker; Playwright compiles them itself.
+  "exclude": ["test/ui"]
 }

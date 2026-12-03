@@ -1,28 +1,24 @@
-{{- /* ADPList proof line and testimonials from data/testimonials.yaml.
-       Renders nothing when there are no testimonials and no ADPList sessions. */ -}}
-{{- $data := site.Data.testimonials }}
+{{- /* Approved testimonials from data/testimonials.yaml, with their own heading.
+       Renders nothing while there are none. A testimonial shows in the page's language when
+       it has that text, otherwise in the language it was written in. */ -}}
 {{- $lang := .Page.Lang }}
-{{- if or $data.items $data.stats.adplist_sessions }}
+{{- with site.Data.testimonials.items }}
 <section class="testimonials">
-  {{- with $data.stats }}
-  {{- $parts := slice }}
-  {{- with .adplist_sessions }}
-  {{- $parts = $parts | append (printf `<a href="%s">%s</a>` $data.adplist_url (i18n "adplist_sessions" (dict "Sessions" .))) }}
-  {{- end }}
-  {{- with .adplist_badge }}{{ $parts = $parts | append (index . $lang) }}{{ end }}
-  {{- with .total_people }}{{ $parts = $parts | append (i18n "total_people" (dict "Count" .)) }}{{ end }}
-  <p class="testimonial-stats">{{ partial "fa-digits.html" (dict "s" (delimit $parts " · ") "lang" $lang) | safeHTML }}</p>
-  {{- end }}
-  {{- range $data.items }}
-  {{- $text := index . $lang | default (index . .original_lang) }}
+  <h2 id="testimonials">{{ i18n "testimonials_title" }}</h2>
+  {{- range . }}
+  {{- $own := index . $lang }}
+  {{- $text := $own | default (index . .original_lang) }}
+  {{- if $text }}
   <figure class="testimonial">
-    <blockquote>{{ $text }}</blockquote>
+    <blockquote dir="auto">{{ $text | markdownify }}</blockquote>
     <figcaption>
-      {{- with .name }}{{ . }}{{ end }}{{ with .role }}, {{ . }}{{ end }}
-      {{- if eq .source "adplist" }} · ADPList{{ end }}
-      {{- if and .original_lang (ne .original_lang $lang) }} · {{ i18n "translated" }}{{ end }}
+      {{- $who := .name | default (i18n "testimonial_display_anonymous") }}
+      {{- with .link }}<a href="{{ . }}" rel="nofollow noopener">{{ $who }}</a>{{ else }}{{ $who }}{{ end }}
+      {{- with .role }}, {{ . }}{{ end }}
+      {{- if and $own .original_lang (ne .original_lang $lang) }} · {{ i18n "translated" }}{{ end }}
     </figcaption>
   </figure>
+  {{- end }}
   {{- end }}
 </section>
 {{- end }}

@@ -138,8 +138,20 @@
     color: var(--theme);
 }
 
-.testimonial blockquote {
-    margin: 0;
+.testimonials {
+    margin: var(--content-gap) 0;
+}
+
+.testimonial {
+    margin: 0 0 var(--gap);
+    padding-inline-start: 16px;
+    border-inline-start: 3px solid var(--tertiary);
+}
+
+.post-content .testimonial blockquote {
+    margin: 0 0 6px;
+    padding: 0;
+    border: 0;
 }
 
 .testimonial figcaption,
@@ -399,4 +411,47 @@
 .feedback-list-empty {
     margin-bottom: var(--gap);
     color: var(--secondary);
+}
+
+/* Testimonial form: /mentoring/testimonial/ */
+.apply-form .hint {
+    color: var(--secondary);
+    font-size: 13px;
+}
+
+.choice-group {
+    display: grid;
+    gap: 6px;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    color: var(--primary);
+    font-size: 15px;
+}
+
+.choice-group legend {
+    padding: 0;
+    margin-bottom: 4px;
+}
+
+.apply-form .choice-group label,
+.apply-form .choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.apply-form .choice-group input,
+.apply-form .choice input {
+    width: auto;
+    margin-top: 5px;
+}
+
+.testimonial-sent {
+    font-weight: 600;
+}
+
+.testimonial-form[hidden],
+.testimonial-intro[hidden] {
+    display: none;
 }

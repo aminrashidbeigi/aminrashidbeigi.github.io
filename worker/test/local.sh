@@ -90,6 +90,24 @@ stored=$(sql "SELECT talk, lang, rating, improve, takeaway, share, topic FROM fe
 dates=$(sql "SELECT COUNT(*) AS n FROM feedback WHERE created_at = date('now')")
 [ "$dates" = "[{'n': 2}]" ] && echo "ok    feedback stores the date only" || { echo "FAIL  feedback dates $dates"; failures=$((failures + 1)); } || { echo "FAIL  feedback rows $stored"; failures=$((failures + 1)); }
 
+testimonial() { # expected-location-suffix, form fields...
+  expected=$1; shift
+  location=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$@" "$WORKER/testimonial")
+  case "$location" in
+    "303 http://localhost:$SITE_PORT$expected") echo "ok    $expected" ;;
+    *) echo "FAIL  expected 303 $expected, got $location"; failures=$((failures + 1)) ;;
+  esac
+}
+echo "testimonial, full";       testimonial "/fa/mentoring/testimonial/?sent=1"  -d lang=fa -d name=Sara -d situation=Stuck -d worked=CV -d outcome=Offer -d recommend=Engineers -d quote=Useful -d display=short -d role="Engineer, Berlin" -d link=https://www.linkedin.com/in/sara -d consent=1
+echo "testimonial, quote only"; testimonial "/mentoring/testimonial/?sent=1"     -d lang=en -d name=Omid -d quote=Useful -d display=anonymous -d consent=1
+echo "testimonial, no answer";  testimonial "/mentoring/testimonial/?error=1"    -d lang=en -d name=Omid -d recommend=All -d display=full -d consent=1
+echo "testimonial, no consent"; testimonial "/fa/mentoring/testimonial/?error=1" -d lang=fa -d name=Sara -d outcome=Offer -d display=full
+echo "testimonial, bad link";   testimonial "/mentoring/testimonial/?error=1"    -d lang=en -d name=Sara -d outcome=Offer -d display=full -d consent=1 -d link=javascript:alert
+echo "testimonial, trap field"; testimonial "/mentoring/testimonial/?sent=1"     -d lang=en -d name=Bot -d outcome=Spam -d display=full -d consent=1 -d website=http://spam.example
+stored=$(sql "SELECT lang, name, situation, outcome, quote, display, role, link FROM testimonials ORDER BY id")
+[ "$stored" = "[{'lang': 'fa', 'name': 'Sara', 'situation': 'Stuck', 'outcome': 'Offer', 'quote': 'Useful', 'display': 'short', 'role': 'Engineer, Berlin', 'link': 'https://www.linkedin.com/in/sara'}, {'lang': 'en', 'name': 'Omid', 'situation': '', 'outcome': '', 'quote': 'Useful', 'display': 'anonymous', 'role': '', 'link': ''}]" ] \
+  && echo "ok    testimonials stored, rejected and trap responses not stored" || { echo "FAIL  testimonial rows $stored"; failures=$((failures + 1)); }
+
 echo "retention cleanup"
 sql "INSERT INTO applications (talk, lang, email, created_at) VALUES
   ('old-talk', 'en', 'old', datetime('now', '-200 days')),
@@ -98,12 +116,16 @@ sql "INSERT INTO applications (talk, lang, email, created_at) VALUES
 sql "INSERT INTO feedback (talk, lang, rating, topic, created_at) VALUES
   ('old-talk', 'en', 3, 'old', datetime('now', '-200 days')),
   ('gone-talk', 'en', 3, 'orphan', datetime('now', '-200 days'))" >/dev/null
+sql "INSERT INTO testimonials (lang, name, outcome, display, created_at) VALUES ('en', 'Old mentee', 'Offer', 'full', date('now', '-1000 days'))" >/dev/null
 curl -s -o /dev/null "http://localhost:$WORKER_PORT/__scheduled?cron=17+3+*+*+*"
 left=$(sql "SELECT email FROM applications WHERE email IN ('old', 'orphan', 'recent-orphan', 'sara@example.com') ORDER BY email")
 [ "$left" = "[{'email': 'recent-orphan'}, {'email': 'sara@example.com'}]" ] && echo "ok    cleanup kept recent rows, deleted expired ones" || { echo "FAIL  cleanup left $left"; failures=$((failures + 1)); }
 
 left=$(sql "SELECT topic FROM feedback WHERE topic IN ('old', 'orphan', 'On-call') ORDER BY topic")
 [ "$left" = "[{'topic': 'On-call'}, {'topic': 'old'}, {'topic': 'orphan'}]" ] && echo "ok    cleanup kept feedback" || { echo "FAIL  feedback cleanup left $left"; failures=$((failures + 1)); }
+
+left=$(sql "SELECT name FROM testimonials ORDER BY id")
+[ "$left" = "[{'name': 'Sara'}, {'name': 'Omid'}, {'name': 'Old mentee'}]" ] && echo "ok    cleanup kept every testimonial" || { echo "FAIL  testimonials after cleanup $left"; failures=$((failures + 1)); }
 
 echo
 [ "$failures" -eq 0 ] && echo "all local checks passed" || { echo "$failures local check(s) failed"; exit 1; }

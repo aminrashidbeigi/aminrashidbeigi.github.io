@@ -7,10 +7,12 @@
     "deploy": "wrangler deploy",
     "test": "vitest run",
     "test:local": "sh test/local.sh",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:ui": "sh test/ui.sh"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261114.1",
+    "@playwright/test": "^1.65.2",
     "typescript": "^7.0.2",
     "vitest": "^4.1.12",
     "wrangler": "^4.162.0"

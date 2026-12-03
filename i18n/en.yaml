@@ -213,3 +213,72 @@
 
 - id: feedback_error_closed
   translation: "Feedback for this session is not open yet, or is already closed."
+
+- id: testimonials_title
+  translation: "What people say"
+
+- id: testimonial_hello
+  translation: "Hi %s,"
+
+- id: testimonial_intro
+  translation: "thank you for taking the time. Your answers help other engineers decide whether mentoring with me is right for them. It takes about five minutes, and you can answer in whichever language you like: Persian, English or Kurdish."
+
+- id: testimonial_name
+  translation: "Your name"
+
+- id: testimonial_situation
+  translation: "Where were you before we started, and what made you book a session?"
+
+- id: testimonial_worked
+  translation: "What did we work on, and what was most useful for you?"
+
+- id: testimonial_outcome
+  translation: "What changed afterwards?"
+
+- id: testimonial_outcome_hint
+  translation: "For example a job offer, a promotion, a move abroad, a clearer plan or more confidence. Specific details help the most."
+
+- id: testimonial_recommend
+  translation: "Who would you recommend these sessions to?"
+
+- id: testimonial_quote
+  translation: "Your testimonial, in your own words"
+
+- id: testimonial_quote_hint
+  translation: "Two to four sentences. Skip it if you prefer: I'll write a short version from your answers and send it to you to approve."
+
+- id: testimonial_display
+  translation: "How should your name appear?"
+
+- id: testimonial_display_full
+  translation: "Full name"
+
+- id: testimonial_display_short
+  translation: "First name and initial (for example Sara M.)"
+
+- id: testimonial_display_anonymous
+  translation: "Without my name"
+
+- id: testimonial_role
+  translation: "Your role and where you are based"
+
+- id: testimonial_role_example
+  translation: "For example Backend Engineer, Berlin"
+
+- id: testimonial_link
+  translation: "LinkedIn profile"
+
+- id: testimonial_consent
+  translation: "You can publish my testimonial on aminrb.me, shortened or translated if needed. I will see the final text and approve it before it is published."
+
+- id: testimonial_privacy
+  translation: "Only I read your answers. Nothing is published without your approval, and you can ask me to remove it at any time. More in the <a href=\"/privacy/#testimonials\">privacy policy</a>."
+
+- id: testimonial_submit
+  translation: "Send"
+
+- id: testimonial_sent
+  translation: "Thank you! I'll read it soon. If I write or shorten the text, I'll send it to you to approve before it goes on the site."
+
+- id: testimonial_error
+  translation: "Please write your name, answer at least one of the first three questions or write your testimonial, choose how your name should appear and tick the box at the end."

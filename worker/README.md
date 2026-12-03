@@ -1,4 +1,4 @@
-# Table talk applications Worker
+# Table talk applications and testimonials Worker
 
 A Cloudflare Worker (free plan) that receives the application form on the
 table talk pages (email required; name, role, where they work and years of experience
@@ -15,6 +15,7 @@ no IP addresses.
 | `POST /api/apply` | Validates the form, rejects a second application with the same email, stores the row as `confirmed` or `waitlist`, notifies Amin, redirects `303` to the thank-you page |
 | `GET /api/seats?talk=<slug>` | `{ "confirmed": n, "waitlist": w }`, used for "n of 7 seats taken · w on the waitlist"; at 7 the form switches to "Join the waitlist" |
 | `POST /api/feedback` | Anonymous feedback after a session (see [Feedback](#feedback)): stores it, notifies Amin, redirects `303` back to the form with `sent=1` |
+| `POST /api/testimonial` | A mentee's testimonial (see [Testimonials](#testimonials)): stores it, sends Amin the answers, redirects `303` back to the form with `sent=1` |
 | anything else | `404` |
 
 The Worker reads `https://aminrb.me/table-talks/index.json` (cached for five
@@ -196,6 +197,43 @@ npx wrangler d1 execute DB --remote --command \
 The table is in `schema.sql`. Running it again (`npx wrangler d1 execute DB --remote --file
 schema.sql`) only creates what is missing.
 
+## Testimonials
+
+Send someone you mentored the form, with their first name so it greets them:
+
+```text
+https://aminrb.me/mentoring/testimonial/?name=Sara      # English form
+https://aminrb.me/fa/mentoring/testimonial/?name=سارا   # Persian form
+```
+
+The page is not linked from the site, not in the sitemap and `noindex`. It asks for their name
+and four questions (where they were before and why they booked, what we worked on, what changed
+afterwards, who they would recommend it to), then the testimonial in their own words, which is
+optional: left empty, Amin writes a short version from the answers. They also choose how their name
+appears (full name, first name and initial, or no name), and can add their role and city and a
+LinkedIn link. Consent to publish is required. At least one of the first three questions or the
+text in their own words must be answered. Answers can be in any language.
+
+Each response is stored in the `testimonials` table (no IP address or time of day) and sent to
+Amin on Telegram, split over several messages when long. Nothing is published by itself:
+
+1. Write the final 2-4 sentences from their words (before, what we did, after).
+2. Send it to them and get their OK.
+3. Add it to `items` in `data/testimonials.yaml`. The `testimonials` shortcode on the mentoring
+   page (both languages) shows the section once there is at least one.
+
+From a terminal:
+
+```sh
+npx wrangler d1 execute DB --remote --command \
+  "SELECT id, created_at, name, display, role, link, situation, worked, outcome, recommend, quote FROM testimonials ORDER BY id DESC"
+```
+
+Testimonials are permanent: the daily retention cleanup never touches the `testimonials` table, and
+`npm run test:local` fails if it ever does. The only deletion is by hand, when the person asks for
+it (their right under the GDPR, as the privacy policy says):
+`DELETE FROM testimonials WHERE id = <id>`, and take the item out of `data/testimonials.yaml`.
+
 ## Retention
 
 The application form promises deletion 90 days after the session. A daily Cron Trigger
@@ -216,8 +254,15 @@ npx wrangler d1 execute DB --remote --command \
 npm test               # unit tests for validation
 npm run typecheck
 npm run test:local     # wrangler dev + local D1: valid, email-only, full, trap, unknown,
-                       # finished, duplicate, invalid and over-capacity submits, /seats, cleanup
+                       # finished, duplicate, invalid and over-capacity submits, /seats, feedback,
+                       # testimonials, cleanup (which must keep every testimonial)
+npm run test:ui        # the testimonial form in Chrome (Playwright): builds the real site with
+                       # Hugo, fills in and sends the English and Persian forms, checks the stored
+                       # rows, the error round trip and the testimonials on the mentoring page
 ```
+
+`test:ui` uses the installed Google Chrome (`channel: "chrome"`), so it needs Chrome and Hugo but
+no Playwright browser download. Neither test sends Telegram messages.
 
 `test/local.sh` serves `test/fixtures` as the site, so it does not need Hugo.
 Secrets for local runs go in `.dev.vars` (git-ignored); without them the

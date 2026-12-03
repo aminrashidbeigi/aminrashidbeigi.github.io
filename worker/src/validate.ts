@@ -147,3 +147,65 @@ export function validateFeedback(form: FormLike): FeedbackValidation {
     },
   };
 }
+
+// A testimonial from someone Amin mentored, from layouts/mentoring/testimonial.html. Amin sends
+// the link himself. The name, a way to show it and consent to publish are required; the four
+// questions and the testimonial in their own words are optional, but at least one is answered.
+
+export const TESTIMONIAL_LIMITS = {
+  name: 80,
+  situation: 1500, // where they were before, and what made them book
+  worked: 1500, // what we worked on, and what was most useful
+  outcome: 1500, // what changed afterwards
+  recommend: 600, // who they would recommend the sessions to
+  quote: 1500, // the testimonial in their own words
+  role: 100, // role and where they are based, as shown under the quote
+  link: 200, // LinkedIn or another profile
+} as const;
+
+export const DISPLAY = ["full", "short", "anonymous"] as const;
+export type Display = (typeof DISPLAY)[number];
+
+export interface Testimonial {
+  lang: Lang;
+  name: string;
+  situation: string;
+  worked: string;
+  outcome: string;
+  recommend: string;
+  quote: string;
+  display: Display; // full name | first name and initial | no name
+  role: string;
+  link: string;
+}
+
+export type TestimonialValidation = { ok: true; value: Testimonial } | { ok: false; lang: Lang };
+
+const LINK = /^https?:\/\/[^\s/]+\.[^\s]+$/i;
+
+function testimonialText(form: FormLike, field: keyof typeof TESTIMONIAL_LIMITS): string | null {
+  const raw = form.get(field);
+  const value = typeof raw === "string" ? raw.trim().replace(/\r\n?/g, "\n") : "";
+  return value.length > TESTIMONIAL_LIMITS[field] ? null : value;
+}
+
+export function validateTestimonial(form: FormLike): TestimonialValidation {
+  const rawLang = form.get("lang");
+  const lang = parseLang(rawLang);
+  if (rawLang !== "en" && rawLang !== "fa") return { ok: false, lang };
+
+  const fields = Object.fromEntries(
+    (Object.keys(TESTIMONIAL_LIMITS) as (keyof typeof TESTIMONIAL_LIMITS)[]).map((k) => [k, testimonialText(form, k)]),
+  ) as Record<keyof typeof TESTIMONIAL_LIMITS, string | null>;
+  if (Object.values(fields).some((v) => v === null)) return { ok: false, lang };
+  const v = fields as Record<keyof typeof TESTIMONIAL_LIMITS, string>;
+
+  if (!v.name) return { ok: false, lang };
+  if (!v.situation && !v.worked && !v.outcome && !v.quote) return { ok: false, lang };
+  if (v.link && !LINK.test(v.link)) return { ok: false, lang };
+  const display = form.get("display");
+  if (!(DISPLAY as readonly unknown[]).includes(display)) return { ok: false, lang };
+  if (form.get("consent") !== "1") return { ok: false, lang };
+
+  return { ok: true, value: { lang, ...v, display: display as Display } };
+}

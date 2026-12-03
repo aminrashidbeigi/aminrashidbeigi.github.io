@@ -5,13 +5,25 @@
 //               applicant is invited to the session's Google Calendar event.
 // GET  /seats   returns { confirmed, waitlist } for one session
 // POST /feedback stores anonymous feedback once a session has started and notifies Amin
+// POST /testimonial stores a mentee's testimonial and sends Amin their answers
 //
 // Routed at aminrb.me/api/*, so a leading /api is stripped from the path.
 
 import { card } from "../../telegram-sync/src/applications";
 import { syncInvite } from "../../telegram-sync/src/calendar";
 import { alert as feedbackAlert } from "../../telegram-sync/src/feedback";
-import { isSlug, parseLang, validate, validateFeedback, type Application, type Feedback, type Lang } from "./validate";
+import { alertMessages as testimonialAlert } from "./testimonial";
+import {
+  isSlug,
+  parseLang,
+  validate,
+  validateFeedback,
+  validateTestimonial,
+  type Application,
+  type Feedback,
+  type Lang,
+  type Testimonial,
+} from "./validate";
 
 export interface Env {
   DB: D1Database;
@@ -54,6 +66,7 @@ export default {
     if (path === "/apply" && request.method === "POST") return apply(request, env, ctx);
     if (path === "/seats" && request.method === "GET") return seats(url, env);
     if (path === "/feedback" && request.method === "POST") return feedback(request, env, ctx);
+    if (path === "/testimonial" && request.method === "POST") return testimonial(request, env, ctx);
     return new Response("Not found", { status: 404 });
   },
 
@@ -180,6 +193,40 @@ async function feedback(request: Request, env: Env, ctx: ExecutionContext): Prom
   return redirect(feedbackPath(env, entry.lang, entry.talk, "sent=1"));
 }
 
+// A testimonial from someone Amin mentored. Stored and sent to Amin; nothing is published by
+// itself. No IP address or time of day is stored.
+async function testimonial(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  let form: FormData;
+  try {
+    form = await request.formData();
+  } catch {
+    return redirect(testimonialPath(env, "en", "error=1"));
+  }
+
+  const lang = parseLang(form.get("lang"));
+  const trap = form.get("website");
+  if (typeof trap === "string" && trap !== "") return redirect(testimonialPath(env, lang, "sent=1"));
+
+  const result = validateTestimonial(form);
+  if (!result.ok) return redirect(testimonialPath(env, result.lang, "error=1"));
+  const t = result.value;
+
+  if (env.TURNSTILE_SECRET && !(await turnstileOk(env.TURNSTILE_SECRET, form.get("cf-turnstile-response")))) {
+    return redirect(testimonialPath(env, t.lang, "error=1"));
+  }
+
+  const row = await env.DB.prepare(
+    `INSERT INTO testimonials (lang, name, situation, worked, outcome, recommend, quote, display, role, link, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, date('now')) RETURNING id`,
+  )
+    .bind(t.lang, t.name, t.situation, t.worked, t.outcome, t.recommend, t.quote, t.display, t.role, t.link)
+    .first<{ id: number }>();
+  if (!row) return redirect(testimonialPath(env, t.lang, "error=1"));
+
+  ctx.waitUntil(notifyTestimonial(env, t).catch(() => {}));
+  return redirect(testimonialPath(env, t.lang, "sent=1"));
+}
+
 export function feedbackOpen(env: Pick<Env, "FEEDBACK_OPENS_HOURS" | "FEEDBACK_DAYS">, talk: Talk, now: number): boolean {
   const number = (value: string | undefined, fallback: number) =>
     value !== undefined && value.trim() !== "" && Number.isFinite(Number(value)) ? Number(value) : fallback;
@@ -263,6 +310,17 @@ async function notifyFeedback(env: Env, entry: Feedback): Promise<void> {
   });
 }
 
+async function notifyTestimonial(env: Env, t: Testimonial): Promise<void> {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return;
+  for (const text of testimonialAlert(t)) {
+    await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text, link_preview_options: { is_disabled: true } }),
+    });
+  }
+}
+
 async function turnstileOk(secret: string, token: unknown): Promise<boolean> {
   if (typeof token !== "string" || token === "") return false;
   const body = new FormData();
@@ -275,6 +333,7 @@ async function turnstileOk(secret: string, token: unknown): Promise<boolean> {
 
 // Deletes applications 90 days after their session. Rows for sessions that are no longer
 // on the site are deleted 180 days after they were created. Feedback is anonymous and kept.
+// Testimonials are permanent: never delete from the testimonials table here (test/local.sh checks).
 async function cleanup(env: Env): Promise<void> {
   const talks = await loadTalks(env);
   const cutoff = Date.now() - RETENTION_DAYS * DAY_MS;
@@ -302,6 +361,10 @@ function talkPath(env: Env, lang: Lang, talk: string | undefined, error: string)
 
 function feedbackPath(env: Env, lang: Lang, talk: string | undefined, query: string): string {
   return sitePath(env, lang, `/table-talks/feedback/?${talk ? `talk=${talk}&` : ""}${query}`);
+}
+
+function testimonialPath(env: Env, lang: Lang, query: string): string {
+  return sitePath(env, lang, `/mentoring/testimonial/?${query}`);
 }
 
 function thanksPath(env: Env, lang: Lang, state: State): string {

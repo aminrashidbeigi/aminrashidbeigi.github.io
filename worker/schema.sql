@@ -26,3 +26,21 @@ CREATE TABLE IF NOT EXISTS feedback (
   created_at TEXT NOT NULL DEFAULT (date('now'))  -- the date only
 );
 CREATE INDEX IF NOT EXISTS idx_feedback_talk ON feedback (talk);
+
+-- Testimonials from people Amin mentored, sent through /mentoring/testimonial/. Nothing here is
+-- published by itself: Amin writes the final text, the person approves it, and it goes into
+-- data/testimonials.yaml. Kept until the person asks for it to be removed.
+CREATE TABLE IF NOT EXISTS testimonials (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  lang       TEXT NOT NULL,             -- the form's language, not necessarily the answers'
+  name       TEXT NOT NULL,
+  situation  TEXT NOT NULL DEFAULT '',  -- where they were before, and what made them book
+  worked     TEXT NOT NULL DEFAULT '',  -- what we worked on, and what was most useful
+  outcome    TEXT NOT NULL DEFAULT '',  -- what changed afterwards
+  recommend  TEXT NOT NULL DEFAULT '',  -- who they would recommend the sessions to
+  quote      TEXT NOT NULL DEFAULT '',  -- the testimonial in their own words, '' to leave it to Amin
+  display    TEXT NOT NULL,             -- full | short (first name and initial) | anonymous
+  role       TEXT NOT NULL DEFAULT '',  -- role and where they are based
+  link       TEXT NOT NULL DEFAULT '',  -- LinkedIn or another profile
+  created_at TEXT NOT NULL DEFAULT (date('now'))
+);

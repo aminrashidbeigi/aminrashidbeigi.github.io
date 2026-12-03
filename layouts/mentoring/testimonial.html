@@ -1,0 +1,128 @@
+{{- define "main" }}
+{{- /* Testimonial form for people Amin mentored: /mentoring/testimonial/?name=<first name>.
+     Amin sends the link himself; ?name= fills in the name and greets them. Posts to the Worker.
+     The four questions are the material for the final text; the last box is the testimonial in
+     their own words, or left empty for Amin to write and send them to approve. */ -}}
+<article class="post-single">
+  <header class="post-header">
+    <h1 class="post-title">{{ .Title }}</h1>
+    <div class="post-meta">
+      {{- partial "author.html" . }}
+      {{- partial "translation_list.html" . -}}
+    </div>
+  </header>
+  <div class="post-content">
+    <p class="testimonial-sent" hidden>{{ i18n "testimonial_sent" }}</p>
+    <div class="testimonial-intro">
+      <p><span class="testimonial-hello" hidden data-template="{{ i18n "testimonial_hello" }}"></span> {{ i18n "testimonial_intro" }}</p>
+    </div>
+    <section class="apply testimonial-form">
+      <p class="apply-error" role="alert" hidden data-invalid="{{ i18n "testimonial_error" }}"></p>
+      <form action="{{ site.Params.applyEndpoint }}/testimonial" method="post" class="apply-form">
+        <input type="hidden" name="lang" value="{{ .Lang }}">
+        <label><span>{{ i18n "testimonial_name" }}</span> <input name="name" maxlength="80" required autocomplete="name"></label>
+        <label><span>{{ i18n "testimonial_situation" }}</span> <textarea name="situation" rows="3" maxlength="1500"></textarea></label>
+        <label><span>{{ i18n "testimonial_worked" }}</span> <textarea name="worked" rows="3" maxlength="1500"></textarea></label>
+        <label><span>{{ i18n "testimonial_outcome" }}</span>
+          <small class="hint">{{ i18n "testimonial_outcome_hint" }}</small>
+          <textarea name="outcome" rows="3" maxlength="1500"></textarea></label>
+        <label><span>{{ i18n "testimonial_recommend" }}</span> <textarea name="recommend" rows="2" maxlength="600"></textarea></label>
+        <label><span>{{ i18n "testimonial_quote" }} <span class="optional">{{ i18n "optional" }}</span></span>
+          <small class="hint">{{ i18n "testimonial_quote_hint" }}</small>
+          <textarea name="quote" rows="4" maxlength="1500"></textarea></label>
+        <fieldset class="choice-group">
+          <legend>{{ i18n "testimonial_display" }}</legend>
+          {{- range slice "full" "short" "anonymous" }}
+          <label><input type="radio" name="display" value="{{ . }}" required> {{ i18n (printf "testimonial_display_%s" .) }}</label>
+          {{- end }}
+        </fieldset>
+        <label><span>{{ i18n "testimonial_role" }} <span class="optional">{{ i18n "optional" }}</span></span>
+          <input name="role" maxlength="100" placeholder="{{ i18n "testimonial_role_example" }}"></label>
+        <label><span>{{ i18n "testimonial_link" }} <span class="optional">{{ i18n "optional" }}</span></span>
+          <input name="link" type="url" maxlength="200" dir="ltr" placeholder="https://www.linkedin.com/in/…"></label>
+        <label class="choice"><input type="checkbox" name="consent" value="1" required> <span>{{ i18n "testimonial_consent" }}</span></label>
+        <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+        {{- with site.Params.turnstileSiteKey }}
+        <div class="cf-turnstile" data-sitekey="{{ . }}"></div>
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+        {{- end }}
+        <p class="apply-privacy">{{ i18n "testimonial_privacy" | safeHTML }}</p>
+        <button type="submit" class="btn btn-primary">{{ i18n "testimonial_submit" }}</button>
+      </form>
+    </section>
+  </div>
+</article>
+<script>
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var name = (params.get("name") || "").trim().slice(0, 80);
+    var form = document.querySelector(".testimonial-form form");
+    var DRAFT = "testimonial-draft";
+
+    // The other language's form, keeping the name from the link: the link under the title and the header's switch.
+    var other = document.querySelector(".post-meta .i18n_list a");
+    if (other) {
+      var target = other.getAttribute("href") + (name ? "?name=" + encodeURIComponent(name) : "");
+      other.href = target;
+      document.querySelectorAll(".lang-switch a").forEach(function (a) { a.href = target; });
+    }
+
+    if (params.get("sent") === "1") {
+      try { sessionStorage.removeItem(DRAFT); } catch (e) {}
+      document.querySelector(".testimonial-sent").hidden = false;
+      document.querySelector(".testimonial-intro").hidden = true;
+      document.querySelector(".testimonial-form").hidden = true;
+      return;
+    }
+
+    if (name) {
+      var hello = document.querySelector(".testimonial-hello");
+      hello.textContent = hello.dataset.template.replace("%s", name);
+      hello.hidden = false;
+      form.elements.name.value = name;
+    }
+
+    // Keep the answers in this tab, so a rejected submit does not lose them.
+    var draft = null;
+    try { draft = JSON.parse(sessionStorage.getItem(DRAFT) || "null"); } catch (e) {}
+    if (draft) {
+      Object.keys(draft).forEach(function (key) {
+        var field = form.elements[key];
+        if (!field) return;
+        if (field instanceof RadioNodeList) {
+          Array.prototype.forEach.call(field, function (r) { r.checked = r.value === draft[key]; });
+        } else if (field.type === "checkbox") {
+          field.checked = draft[key] === "1";
+        } else if (!(key === "name" && name)) {
+          field.value = draft[key];
+        }
+      });
+    }
+    form.addEventListener("input", function () {
+      var data = {};
+      new FormData(form).forEach(function (value, key) {
+        if (key !== "website" && key !== "lang" && key.indexOf("cf-") !== 0) data[key] = value;
+      });
+      try { sessionStorage.setItem(DRAFT, JSON.stringify(data)); } catch (e) {}
+    });
+
+    var box = document.querySelector(".testimonial-form .apply-error");
+    if (params.get("error")) {
+      box.textContent = box.dataset.invalid;
+      box.hidden = false;
+    }
+
+    // As the Worker checks: an answer to one of the first three questions, or the text in their own words.
+    var answers = ["situation", "worked", "outcome", "quote"].map(function (k) { return form.elements[k]; });
+    form.addEventListener("submit", function (event) {
+      var answered = answers.some(function (f) { return f.value.trim() !== ""; });
+      if (!answered) {
+        event.preventDefault();
+        box.textContent = box.dataset.invalid;
+        box.hidden = false;
+        answers[0].focus();
+      }
+    });
+  })();
+</script>
+{{- end }}

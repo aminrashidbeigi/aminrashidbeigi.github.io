@@ -213,3 +213,72 @@
 
 - id: feedback_error_closed
   translation: "فرم بازخورد این جلسه هنوز باز نشده یا بسته شده."
+
+- id: testimonials_title
+  translation: "تجربهٔ کسایی که با هم کار کردیم"
+
+- id: testimonial_hello
+  translation: "سلام %s،"
+
+- id: testimonial_intro
+  translation: "ممنون که وقت می‌ذاری. جواب‌هات به مهندس‌های دیگه کمک می‌کنه تصمیم بگیرن منتورینگ با من به دردشون می‌خوره یا نه. حدوداً پنج دقیقه وقت می‌گیره و می‌تونی به هر زبانی که راحت‌تری جواب بدی: فارسی، انگلیسی یا کردی."
+
+- id: testimonial_name
+  translation: "اسمت"
+
+- id: testimonial_situation
+  translation: "قبل از شروع جلسه‌ها کجا بودی و چی باعث شد جلسه رزرو کنی؟"
+
+- id: testimonial_worked
+  translation: "روی چه چیزهایی با هم کار کردیم و چه چیزی برات از همه مفیدتر بود؟"
+
+- id: testimonial_outcome
+  translation: "بعدش چه چیزی تغییر کرد؟"
+
+- id: testimonial_outcome_hint
+  translation: "مثلاً یک پیشنهاد کاری، ترفیع، مهاجرت، یک برنامهٔ روشن‌تر یا اعتمادبه‌نفس بیشتر. جزئیات مشخص از همه بیشتر کمک می‌کنه."
+
+- id: testimonial_recommend
+  translation: "این جلسه‌ها رو به چه کسایی پیشنهاد می‌کنی؟"
+
+- id: testimonial_quote
+  translation: "نظرت، با کلمات خودت"
+
+- id: testimonial_quote_hint
+  translation: "دو تا چهار جمله. اگه ترجیح می‌دی ننویسی، خالی بذار: خودم از جواب‌هات یک متن کوتاه می‌نویسم و برات می‌فرستم تا تأییدش کنی."
+
+- id: testimonial_display
+  translation: "اسمت چطور نمایش داده بشه؟"
+
+- id: testimonial_display_full
+  translation: "اسم کامل"
+
+- id: testimonial_display_short
+  translation: "اسم کوچک و حرف اول فامیلی (مثلاً سارا م.)"
+
+- id: testimonial_display_anonymous
+  translation: "بدون اسم"
+
+- id: testimonial_role
+  translation: "نقش شغلی و شهری که توش زندگی می‌کنی"
+
+- id: testimonial_role_example
+  translation: "مثلاً مهندس بک‌اند، برلین"
+
+- id: testimonial_link
+  translation: "پروفایل لینکدین"
+
+- id: testimonial_consent
+  translation: "اجازه می‌دم نظرم، اگه لازم بود کوتاه‌شده یا ترجمه‌شده، توی aminrb.me منتشر بشه. متن نهایی رو قبل از انتشار می‌بینم و تأییدش می‌کنم."
+
+- id: testimonial_privacy
+  translation: "جواب‌هات رو فقط من می‌خونم. هیچ چیزی بدون تأیید تو منتشر نمی‌شه و هر وقت بخوای می‌تونی بگی حذفش کنم. جزئیات بیشتر در <a href=\"/privacy/#testimonials\">سیاست حریم خصوصی</a>."
+
+- id: testimonial_submit
+  translation: "ارسال"
+
+- id: testimonial_sent
+  translation: "ممنون! به‌زودی می‌خونمش. اگه متن رو بنویسم یا کوتاهش کنم، قبل از انتشار برات می‌فرستم تا تأییدش کنی."
+
+- id: testimonial_error
+  translation: "اسمت رو بنویس، حداقل به یکی از سه سؤال اول جواب بده یا نظرت رو بنویس، نحوهٔ نمایش اسمت رو انتخاب کن و تیک آخر فرم رو بزن."
