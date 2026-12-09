@@ -118,5 +118,6 @@ test("approved testimonials show on the mentoring page in both languages", async
   await page.goto("/fa/mentoring/");
   const fa = page.locator(".testimonials");
   await expect(fa.locator("blockquote")).toHaveText("متن نمونه برای تست.");
+  await expect(fa.locator("figcaption")).toContainText("شخص نمونه، Backend Engineer, Berlin");
   await expect(fa.locator("figcaption")).not.toContainText("ترجمه‌شده");
 });

@@ -7,14 +7,27 @@ stats:
     en: "Top 100 in Back-end (Jul–Sep 2026)"
     fa: "جزو ۱۰۰ منتور برتر Back-end (ژوئیه تا سپتامبر ۲۰۲۶)"
   total_people: null          # TODO(amin): everyone mentored, including outside ADPList; hide while null
-items: []
+
 # Approved testimonials, shown on the mentoring page (both languages) by the `testimonials`
 # shortcode. They come from /mentoring/testimonial/?name=<first name>: write the final text from
 # the answers (Telegram, or the testimonials table), get the person's OK, then add it here.
 # The stats above are not shown on the site (ADPList stays off the mentoring page).
-# - name: "Sara M."           # as they chose: full name, first name and initial, or leave out for no name
-#   role: "Backend Engineer, Berlin"
+# Keep `items` last in this file: worker/test/ui.sh replaces everything from `items:` on.
+# - name: "Sara M."           # as they chose: full name, first name and initial, or leave out for no name;
+#                             # or per language: { en: "Sara M.", fa: "سارا م." }
+#   role: "Backend Engineer, Berlin"   # also a string or { en: ..., fa: ... }
 #   link: "https://www.linkedin.com/in/..."   # optional
 #   original_lang: fa          # the language they wrote in; the other language gets a "translated" label
 #   fa: "..."
 #   en: "..."                  # optional translation; without it the English page shows the original
+items:
+  # testimonials table id 2, answered 2026-12-04 (Persian form)
+  - name:
+      en: "Mohammad Mahdi"
+      fa: "محمد مهدی"
+    role:
+      en: "Software Engineer, Tehran"
+      fa: "مهندس نرم‌افزار، تهران"
+    original_lang: fa
+    fa: "بعد از حدود سه سال کار بک‌اند حس می‌کردم رشدم کم شده و دانشم توی بعضی چیزها عمق کافی نداره. از همون جلسه اول روی سیستم دیزاین تمرکز کردیم، چون توی عصر AI داشتن دید کلی به سیستم مهم‌تر از عمیق شدن توی تک‌تک تکنولوژی‌هاست، و با کتاب Designing Data-Intensive Applications (ویرایش دوم) روش کار کردیم. هم چیزهای تازه یاد گرفتم و هم علت خیلی از کارهایی رو که قبلاً انجام می‌دادیم فهمیدم؛ بعداً توی شرکت، موقع نوشتن دیزاین داک یا نقد دیزاین داک بقیه، خیلی به کارم اومد."
+    en: "After about three years as a backend engineer, I felt my growth had slowed and my knowledge lacked depth in some areas. From the first session we focused on system design, since in the age of AI seeing the whole system matters more than going deep into every technology, and we worked through *Designing Data-Intensive Applications* (2nd edition). I learned new things and finally understood the reasons behind much of what we had been doing; later, at work, it helped a lot when writing design docs and reviewing other people's."

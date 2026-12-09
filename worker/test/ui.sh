@@ -20,15 +20,18 @@ import sys
 path = sys.argv[1]
 text = open(path).read()
 sample = """items:
-  - name: "Sample Person"
+  - name:
+      en: "Sample Person"
+      fa: "شخص نمونه"
     role: "Backend Engineer, Berlin"
     link: "https://www.linkedin.com/in/sample"
     original_lang: fa
     fa: "متن نمونه برای تست."
     en: "A sample testimonial for the UI test."
 """
-assert "items: []" in text, "data/testimonials.yaml has items; update test/ui.sh"
-open(path, "w").write(text.replace("items: []\n", sample, 1))
+# Only the sample, whatever is approved: `items` is the last key in the file.
+assert text.count("\nitems:") == 1, "data/testimonials.yaml: keep items last; update test/ui.sh"
+open(path, "w").write(text[:text.index("\nitems:") + 1] + sample)
 PY
 HUGO_DATADIR="$STATE/data" HUGO_PARAMS_APPLYENDPOINT="http://localhost:$WORKER_PORT/api" \
   hugo --quiet -s .. -d "$STATE/site" --baseURL "http://localhost:$SITE_PORT/"

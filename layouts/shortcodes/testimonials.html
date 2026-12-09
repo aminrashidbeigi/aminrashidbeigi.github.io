@@ -12,9 +12,14 @@
   <figure class="testimonial">
     <blockquote dir="auto">{{ $text | markdownify }}</blockquote>
     <figcaption>
-      {{- $who := .name | default (i18n "testimonial_display_anonymous") }}
+      {{- /* name and role are a string, or a map by language */ -}}
+      {{- $name := .name }}
+      {{- if reflect.IsMap $name }}{{ $name = index $name $lang | default (index $name .original_lang) }}{{ end }}
+      {{- $role := .role }}
+      {{- if reflect.IsMap $role }}{{ $role = index $role $lang | default (index $role .original_lang) }}{{ end }}
+      {{- $who := $name | default (i18n "testimonial_display_anonymous") }}
       {{- with .link }}<a href="{{ . }}" rel="nofollow noopener">{{ $who }}</a>{{ else }}{{ $who }}{{ end }}
-      {{- with .role }}, {{ . }}{{ end }}
+      {{- with $role }}{{ cond (eq $lang "fa") "، " ", " }}{{ . }}{{ end }}
       {{- if and $own .original_lang (ne .original_lang $lang) }} · {{ i18n "translated" }}{{ end }}
     </figcaption>
   </figure>
