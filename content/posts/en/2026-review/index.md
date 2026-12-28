@@ -36,9 +36,11 @@ My main fun project this year was Wortaso. To learn German for the exam and also
 
 I also relaunched [TechGrub](https://t.me/TechGrub), my Telegram channel for engineering posts. The new version collects posts, scores them with an LLM and publishes every evening, and it costs nothing to run. I wrote about how it works [here](/techgrub-v2/).
 
+You can see my other projects [here](/side-projects/).
+
 ## Life
 
-As I mentioned in last year's plans, I started the year by joining an intensive German course (4 days a week, 3 hours a day), and for the first 6 months of the year it was a big part of my daily routine. At the end, I got my B1.
+As I mentioned in [last year's plans](/2025-in-review/#2026-plans), I started the year by joining an intensive German course (4 days a week, 3 hours a day), and for the first 6 months of the year it was a big part of my daily routine. At the end, I got my B1.
 
 Apart from German, I tried different hobbies, and so far I have really liked padel and karting, which I would like to pursue further. I will also continue hiking, a bit more seriously and with more of a challenge :)
 
