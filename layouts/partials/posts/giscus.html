@@ -1,16 +1,44 @@
-<script src="https://giscus.app/client.js"
-    data-repo="aminrashidbeigi/aminrashidbeigi.github.io"
-    data-repo-id="MDEwOlJlcG9zaXRvcnkxNDI3NjI0ODk="
-    data-category="Announcements"
-    data-category-id="DIC_kwDOCIJh-c4CeNpD"
-    data-mapping="pathname"
-    data-strict="0"
-    data-reactions-enabled="1"
-    data-emit-metadata="0"
-    data-input-position="top"
-    data-theme="preferred_color_scheme"
-    data-lang="{{ .Language.Lang }}"
-    data-loading="lazy"
-    crossorigin="anonymous"
-    async>
+{{- /* The comments follow the site's own light/dark switch, not the system setting. */ -}}
+<script>
+(() => {
+  const origin = "https://giscus.app";
+  const theme = () => (document.body.classList.contains("dark") ? "dark" : "light");
+  let shown = theme();
+  let ready = false;
+
+  const script = document.createElement("script");
+  const options = {
+    repo: "aminrashidbeigi/aminrashidbeigi.github.io",
+    repoId: "MDEwOlJlcG9zaXRvcnkxNDI3NjI0ODk=",
+    category: "Announcements",
+    categoryId: "DIC_kwDOCIJh-c4CeNpD",
+    mapping: "pathname",
+    strict: "0",
+    reactionsEnabled: "1",
+    emitMetadata: "0",
+    inputPosition: "top",
+    theme: shown,
+    lang: {{ .Language.Lang }},
+    loading: "lazy",
+  };
+  Object.assign(script.dataset, options);
+  script.src = origin + "/client.js";
+  script.crossOrigin = "anonymous";
+  script.async = true;
+  document.currentScript.after(script);
+
+  const sync = () => {
+    const frame = document.querySelector("iframe.giscus-frame");
+    if (!ready || !frame || shown === theme()) return;
+    shown = theme();
+    frame.contentWindow.postMessage({ giscus: { setConfig: { theme: shown } } }, origin);
+  };
+  // The frame loads lazily. Its first message shows that it can take a theme change.
+  addEventListener("message", (e) => {
+    if (e.origin !== origin) return;
+    ready = true;
+    sync();
+  });
+  new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+})();
 </script>
