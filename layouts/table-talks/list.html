@@ -18,21 +18,43 @@
 
 {{- partial "next-table-talk.html" . }}
 
-{{- $sessions := partial "talk-sessions.html" . }}
-{{- $upcoming := sort (where $sessions "Params.status" "!=" "done") "Params.eventstart" }}
-{{- $next := first 1 $upcoming }}
-{{- $rest := (after 1 $upcoming) | append (sort (where $sessions "Params.status" "done") "Params.eventstart" "desc") }}
-{{- with $rest }}
+{{- /* Every session but the one on the card: upcoming ones first, then past ones, newest first.
+     The script updates the list when a session ends after the build. */ -}}
+{{- $upcoming := slice }}
+{{- $over := slice }}
+{{- range sort (partial "talk-sessions.html" .) "Params.eventstart" }}
+{{- if partial "talk-over.html" . }}{{ $over = $over | append . }}{{ else }}{{ $upcoming = $upcoming | append . }}{{ end }}
+{{- end }}
+{{- $listed := $upcoming | append (collections.Reverse $over) }}
+{{- with $listed }}
+<section class="talk-archive"{{ if and (eq (len .) 1) $upcoming }} hidden{{ end }}>
 <h2 class="talk-archive-title">{{ i18n "talk_archive" }}</h2>
-{{- range . }}
-<article class="post-entry">
+{{- range $i, $talk := . }}
+{{- $isOver := partial "talk-over.html" . }}
+<article class="post-entry"{{ if not $isOver }} data-end="{{ partial "talk-end.html" . }}"{{ if eq $i 0 }} hidden{{ end }}{{ end }}>
   <header class="entry-header">
-    <span class="label">{{ i18n (printf "talk_status_%s" .Params.status) }}</span>
+    <span class="label" data-done="{{ i18n "talk_status_done" }}">{{ i18n (printf "talk_status_%s" (cond $isOver "done" .Params.status)) }}</span>
     <h2>{{ .Title }}</h2>
   </header>
   <footer class="entry-footer">{{ partial "talk-when.html" . }}</footer>
   <a class="entry-link" aria-label="{{ .Title | plainify }}" href="{{ .RelPermalink }}"></a>
 </article>
 {{- end }}
+</section>
+{{- end }}
+{{- if $upcoming }}
+<script>
+  (function () {
+    var now = Date.now() / 1000, next = null;
+    document.querySelectorAll(".talk-archive [data-end]").forEach(function (entry) {
+      var over = now >= Number(entry.dataset.end);
+      if (!over && !next) next = entry;
+      entry.hidden = entry === next;
+      var label = entry.querySelector(".label");
+      if (over) label.textContent = label.dataset.done;
+    });
+    document.querySelector(".talk-archive").hidden = !document.querySelector(".talk-archive .post-entry:not([hidden])");
+  })();
+</script>
 {{- end }}
 {{- end }}

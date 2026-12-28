@@ -73,6 +73,15 @@
 - id: talk_guest
   translation: "Guest"
 
+- id: no_table_talk
+  translation: "No active table talk right now"
+
+- id: no_table_talk_hint
+  translation: "The next one will be announced here."
+
+- id: talk_ended
+  translation: "This table talk is over and registration is closed."
+
 - id: talk_summary
   translation: "Summary"
 

@@ -20,6 +20,8 @@ import datetime, json, sys
 talks = json.load(open(sys.argv[1]))
 start = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%S+00:00")
 talks += [{"slug": "recent-talk", "lang": lang, "seats": 7, "status": "done", "eventstart": start} for lang in ("en", "fa")]
+# Past, but nobody marked it done.
+talks += [{"slug": "past-talk", "lang": lang, "seats": 7, "status": "open", "eventstart": start} for lang in ("en", "fa")]
 json.dump(talks, open(sys.argv[2], "w"))
 PY
 python3 -m http.server "$SITE_PORT" -d "$STATE/site" >/dev/null 2>&1 & SITE_PID=$!
@@ -47,6 +49,7 @@ echo "full session";            apply "/table-talks/thanks/?waitlist=1"         
 echo "trap field";              apply "/fa/table-talks/thanks/"                                $(valid open-talk bot@example.com fa) -d website=http://spam.example
 echo "unknown talk";            apply "/fa/table-talks/?error=closed"                          $(valid no-such-talk sara@example.com fa)
 echo "finished talk";           apply "/fa/table-talks/done-talk/?error=closed#apply"          $(valid done-talk sara@example.com fa)
+echo "past, still marked open"; apply "/fa/table-talks/past-talk/?error=closed#apply"        $(valid past-talk sara@example.com fa)
 echo "duplicate (case differs)"; apply "/fa/table-talks/open-talk/?error=duplicate#apply"      $(valid open-talk SARA@example.com fa)
 echo "invalid choice";          apply "/fa/table-talks/open-talk/?error=1#apply"               $(valid open-talk neda@example.com fa 40)
 echo "email only";              apply "/fa/table-talks/thanks/"                                -d talk=open-talk -d lang=fa -d email=mina@example.com

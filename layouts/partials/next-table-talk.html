@@ -1,8 +1,12 @@
-{{- /* Card for the next session that is not done, by eventstart. Deliberately ignores today's
-       date: the site is static and would go stale. */ -}}
-{{- $upcoming := where (partial "talk-sessions.html" .) "Params.status" "!=" "done" }}
-{{- range first 1 (sort $upcoming "Params.eventstart") }}
-<aside class="talk-card">
+{{- /* Card for the next session that is not over. The site is static, so every upcoming session
+       gets a card and the script shows the first one that has not ended when the page is opened.
+       On the table talks page a note says so when there is none. */ -}}
+{{- $upcoming := slice }}
+{{- range sort (partial "talk-sessions.html" .) "Params.eventstart" }}
+{{- if not (partial "talk-over.html" .) }}{{ $upcoming = $upcoming | append . }}{{ end }}
+{{- end }}
+{{- range $i, $talk := $upcoming }}
+<aside class="talk-card" data-end="{{ partial "talk-end.html" . }}"{{ if $i }} hidden{{ end }}>
   <span class="label">{{ i18n "next_table_talk" }}</span>
   <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
   <p class="talk-meta">{{ partial "talk-when.html" . }}</p>
@@ -13,4 +17,23 @@
     {{- if eq .Params.status "full" }}{{ i18n "apply_waitlist_submit" }}{{ else }}{{ i18n "apply_submit" }}{{ end -}}
   </a>
 </aside>
+{{- end }}
+{{- if eq .Section "table-talks" }}
+<aside class="talk-card talk-none"{{ if $upcoming }} hidden{{ end }}>
+  <h2>{{ i18n "no_table_talk" }}</h2>
+  <p class="talk-meta">{{ i18n "no_table_talk_hint" }}</p>
+</aside>
+{{- end }}
+{{- if $upcoming }}
+<script>
+  (function () {
+    var now = Date.now() / 1000, next = null;
+    document.querySelectorAll(".talk-card[data-end]").forEach(function (card) {
+      if (!next && now < Number(card.dataset.end)) next = card;
+      card.hidden = card !== next;
+    });
+    var none = document.querySelector(".talk-none");
+    if (none) none.hidden = next !== null;
+  })();
+</script>
 {{- end }}

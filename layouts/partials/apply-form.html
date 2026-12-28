@@ -1,6 +1,6 @@
 {{- /* Table talk application form. Context: the session page. Posts to the Worker. */ -}}
 {{- $full := eq .Params.status "full" }}
-<section class="apply" id="apply">
+<section class="apply" id="apply" data-end="{{ partial "talk-end.html" . }}">
   <p class="apply-note"{{ if not $full }} hidden{{ end }}>{{ i18n "talk_full" }}</p>
   <p class="apply-error" role="alert" hidden
     data-invalid="{{ i18n "apply_error" }}" data-closed="{{ i18n "apply_error_closed" }}"
@@ -33,6 +33,14 @@
 </section>
 <script>
   (function () {
+    // The session ended after the page was built: no more registrations.
+    var section = document.getElementById("apply");
+    if (Date.now() / 1000 >= Number(section.dataset.end)) {
+      section.hidden = true;
+      var ended = document.querySelector(".talk-ended");
+      if (ended) ended.hidden = false;
+      return;
+    }
     var err = new URLSearchParams(location.search).get("error");
     var box = document.querySelector(".apply-error");
     if (err && box) {

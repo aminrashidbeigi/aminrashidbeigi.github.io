@@ -149,7 +149,8 @@ from a terminal.
      "UPDATE applications SET state = 'confirmed' WHERE id = (SELECT id FROM applications WHERE talk = '<slug>' AND state = 'waitlist' ORDER BY created_at LIMIT 1)"
    ```
 
-5. After the session, see who was still waiting (invite them first next time),
+5. Registration closes by itself an hour after the start, on the site and in the Worker, and the
+   site says there is no active table talk when no other session is planned. See who was still waiting (invite them first next time),
    mark no-shows, and set `status: done` in the front matter with the summary as
    the page body:
 

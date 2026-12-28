@@ -1,5 +1,6 @@
 {{- define "main" }}
 {{- $done := eq .Params.status "done" }}
+{{- $over := partial "talk-over.html" . }}
 <article class="post-single talk">
   <header class="post-header">
     <h1 class="post-title">{{ .Title }}</h1>
@@ -14,7 +15,7 @@
         <dt>{{ i18n "talk_seats" }}</dt>
         <dd>
           <span class="talk-seats-total">{{ partial "fa-digits.html" (dict "s" (string .Params.seats) "lang" .Lang) }} {{ i18n "seats" }}</span>
-          {{- if and (not $done) site.Params.applyEndpoint }}
+          {{- if and (not $over) site.Params.applyEndpoint }}
           <span class="talk-seats-taken" hidden
             data-endpoint="{{ site.Params.applyEndpoint }}/seats?talk={{ .File.ContentBaseName }}"
             data-seats="{{ .Params.seats }}" data-template="{{ i18n "seats_left" }}"
@@ -29,6 +30,7 @@
     </dl>
   </header>
 
+  <p class="talk-ended"{{ if not $over }} hidden{{ end }}>{{ i18n "talk_ended" }}</p>
   {{- if $done }}
   <h2>{{ i18n "talk_summary" }}</h2>
   {{- end }}
@@ -36,7 +38,7 @@
   <div class="post-content">{{ . }}</div>
   {{- end }}
 
-  {{- if not $done }}
+  {{- if not $over }}
   <p class="talk-rules">
     <a href="{{ .CurrentSection.RelPermalink }}#{{ i18n "house_rules_anchor" }}">{{ i18n "house_rules" }}</a>
   </p>

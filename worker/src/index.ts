@@ -105,13 +105,14 @@ async function apply(request: Request, env: Env, ctx: ExecutionContext): Promise
   } catch {
     return redirect(talkPath(env, app.lang, app.talk, "1"));
   }
-  // The same session appears once per site language. Accept while any copy is open or full,
+  // The same session appears once per site language. Accept until it ends while any copy is open or full,
   // and treat it as full when any copy says so.
   const known = talks.filter((t) => t.slug === app.talk);
   if (known.length === 0) {
     return redirect(talkPath(env, app.lang, undefined, "closed"));
   }
-  const copies = known.filter((t) => t.status === "open" || t.status === "full");
+  const now = Date.now();
+  const copies = known.filter((t) => (t.status === "open" || t.status === "full") && !talkOver(t, now));
   if (copies.length === 0) {
     return redirect(talkPath(env, app.lang, app.talk, "closed"));
   }
@@ -225,6 +226,12 @@ async function testimonial(request: Request, env: Env, ctx: ExecutionContext): P
 
   ctx.waitUntil(notifyTestimonial(env, t).catch(() => {}));
   return redirect(testimonialPath(env, t.lang, "sent=1"));
+}
+
+// A session is over an hour after it starts, whatever its status says. The site uses the same
+// length (layouts/partials/talk-end.html).
+export function talkOver(talk: Talk, now: number): boolean {
+  return now >= Date.parse(talk.eventstart) + HOUR_MS;
 }
 
 export function feedbackOpen(env: Pick<Env, "FEEDBACK_OPENS_HOURS" | "FEEDBACK_DAYS">, talk: Talk, now: number): boolean {

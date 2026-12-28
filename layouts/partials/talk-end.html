@@ -1,0 +1,2 @@
+{{- /* Unix time when a session ends: sixty minutes after eventstart, as in the Worker (talkOver). */ -}}
+{{- return add (time.AsTime .Params.eventstart).Unix 3600 }}

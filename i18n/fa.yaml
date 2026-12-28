@@ -73,6 +73,15 @@
 - id: talk_guest
   translation: "مهمان"
 
+- id: no_table_talk
+  translation: "فعلاً میزگرد فعالی نداریم"
+
+- id: no_table_talk_hint
+  translation: "میزگرد بعدی همین‌جا اعلام می‌شه."
+
+- id: talk_ended
+  translation: "این میزگرد برگزار شده و ثبت‌نامش بسته شده."
+
 - id: talk_summary
   translation: "خلاصه"
 

@@ -1,0 +1,3 @@
+{{- /* Whether a session is over at build time: marked done, or past its end. The pages also carry
+       the end time, so their scripts notice a session that ends after the build. */ -}}
+{{- return or (eq .Params.status "done") (ge now.Unix (partial "talk-end.html" .)) }}

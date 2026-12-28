@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { feedbackOpen, type Talk } from "../src/index";
+import { feedbackOpen, talkOver, type Talk } from "../src/index";
 
 const talk = { slug: "t", lang: "fa", seats: 7, status: "open", eventstart: "2026-12-02T18:30:00+01:00" } as Talk;
 const at = (iso: string) => Date.parse(iso);
+
+describe("talkOver", () => {
+  it("is over sixty minutes after the start", () => {
+    expect(talkOver(talk, at("2026-12-02T19:29:00+01:00"))).toBe(false);
+    expect(talkOver(talk, at("2026-12-02T19:30:00+01:00"))).toBe(true);
+  });
+});
 
 describe("feedbackOpen", () => {
   it("opens 3 hours before the session and closes 7 days after", () => {
