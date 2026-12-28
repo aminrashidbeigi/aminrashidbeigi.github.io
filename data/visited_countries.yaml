@@ -1,0 +1,257 @@
+# The visits on /visited-countries/, oldest first (the page shows the newest first). To add one, copy a block to its place in time.
+#
+# country     ISO code (DE, IT, ...). The whole country is coloured, islands included.
+#             Add a block for every visit; the country is still counted once.
+# name        English name. native: the name printed on the stamp.
+# place       City or region. Leave it out to show only the country.
+# year        Leave it out for visits before 2024.
+# at          [latitude, longitude] of the red dot.
+# also_at     More dots for the same stamp, as [[latitude, longitude], ...].
+# stamp_at    [latitude, longitude] where the small stamp lies on the map. The map has one stamp per country,
+#             with the photo of its first block that has a stamp_at.
+# note        Optional line in the timeline.
+# regions     Optional list of regions, with regions_title above it. The stamp then takes two columns.
+# photo       File in assets/visited-countries/stamps/. Any size: Hugo crops it to 4:5.
+#             Leave it out if you have none, the stamp is then plain with the name of the place.
+# alt         What the photo shows, for people who can't see it.
+
+- country: IR
+  name: Iran
+  native: ایران
+  at: [35.69, 51.39]
+  # Bukan, then the capital of each province in "regions", in the same order, then Kashan.
+  also_at: [[36.52, 46.21], [36.84, 54.44], [36.57, 53.06], [37.28, 49.58], [38.08, 46.29], [35.31, 47.0], [34.8, 48.52], [34.31, 47.07], [28.92, 50.84], [35.57, 53.39], [36.3, 59.61], [37.47, 57.33], [32.65, 51.67], [29.59, 52.58], [31.9, 54.37], [27.18, 56.28], [34.09, 49.69], [36.68, 48.49], [36.28, 50.0], [38.25, 48.29], [33.98, 51.44]]
+  stamp_at: [46.5, 60]
+  note: Lived in Bukan and Tehran until 2024.
+  regions_title: Provinces I have visited
+  regions: [Golestan, Mazandaran, Gilan, East Azerbaijan, Kurdistan, Hamedan, Kermanshah, Bushehr, Semnan, Razavi Khorasan, North Khorasan, Isfahan (and Kashan), Fars (Shiraz), Yazd, Hormozgan, Markazi (Arak), Zanjan, Qazvin, Ardabil]
+  photo: iran.webp
+  alt: Children sitting on and climbing a stepped mud-brick dome at sunset
+
+- country: AE
+  name: United Arab Emirates
+  native: الإمارات
+  place: Dubai
+  at: [25.2, 55.27]
+  stamp_at: [24.5, 41.5]
+  photo: emirates.webp
+  alt: The Burj Khalifa seen from the ground, with trees in front of it
+
+- country: DE
+  name: Germany
+  native: Deutschland
+  place: Erfurt
+  year: 2024
+  at: [50.98, 11.03]
+  note: My first home in Germany, for a year and a half.
+  photo: germany-erfurt.webp
+  alt: Two old churches above the roofs of a town
+
+- country: DE
+  name: Germany
+  native: Deutschland
+  place: Leipzig
+  year: 2024
+  at: [51.34, 12.37]
+  photo: germany-leipzig.webp
+  alt: A church and a fountain behind a pond in a park
+
+- country: IT
+  name: Italy
+  native: Italia
+  place: Florence, Venice and Verona
+  year: 2024
+  at: [45.44, 12.33]
+  also_at: [[43.77, 11.26], [45.44, 10.99]]
+  note: Wandering through the alleys.
+  photo: italy-venice.webp
+  alt: A gondola in front of a stone bridge
+
+- country: AT
+  name: Austria
+  native: Österreich
+  place: Vienna
+  year: 2024
+  at: [48.21, 16.37]
+  stamp_at: [46.5, 32]
+  note: Amazed by the beauty of the city.
+  photo: austria.webp
+  alt: Amin in front of a monument with bronze horsemen
+
+- country: DE
+  name: Germany
+  native: Deutschland
+  place: Hamburg
+  year: 2024
+  at: [53.55, 9.99]
+  photo: germany-hamburg.webp
+  alt: Old warehouses along a canal
+
+- country: NL
+  name: Netherlands
+  native: Nederland
+  place: Amsterdam
+  year: 2024
+  at: [52.37, 4.9]
+  stamp_at: [59, -3.5]
+  note: On a boat through the canals.
+  photo: netherlands.webp
+  alt: Boats on a canal with a church tower behind the trees
+
+- country: NL
+  name: Netherlands
+  native: Nederland
+  place: Rotterdam
+  year: 2024
+  at: [51.92, 4.48]
+  photo: netherlands-rotterdam.webp
+  alt: A tall white building with a red roof by the water
+
+- country: FR
+  name: France
+  native: France
+  place: Paris
+  year: 2025
+  at: [48.86, 2.35]
+  stamp_at: [50, -14]
+  note: Magical.
+  photo: france.webp
+  alt: The glass pyramids of the Louvre lit up at night
+
+- country: DE
+  name: Germany
+  native: Deutschland
+  place: Berlin
+  year: 2025
+  at: [52.52, 13.4]
+  stamp_at: [60.5, 10]
+  note: Home since the summer.
+  photo: germany-berlin.webp
+  alt: The Berlin TV tower next to a building with a large mosaic
+
+- country: IT
+  name: Italy
+  native: Italia
+  place: Sardinia
+  year: 2025
+  at: [41.21, 9.41]
+  stamp_at: [30, 11]
+  note: The beautiful beaches of La Maddalena.
+  photo: italy-sardinia.webp
+  alt: A narrow street with balconies running down towards the sea
+
+- country: DE
+  name: Germany
+  native: Deutschland
+  place: Cologne
+  year: 2025
+  at: [50.94, 6.96]
+  note: The majesty of the Dom.
+  photo: germany-cologne.webp
+  alt: A Gothic cathedral seen from the side
+
+- country: ES
+  name: Spain
+  native: España
+  place: Málaga
+  year: 2025
+  at: [36.72, -4.42]
+  stamp_at: [28.5, -1.5]
+  note: A solo trip to the south, for the culture of flamenco.
+  photo: spain.webp
+  alt: Amin next to a marble fountain and palm trees
+
+- country: DE
+  name: Germany
+  native: Deutschland
+  place: Frankfurt
+  year: 2025
+  at: [50.11, 8.68]
+  photo: germany-frankfurt.webp
+  alt: Glass and stone skyscrapers seen from the street below
+
+- country: DE
+  name: Germany
+  native: Deutschland
+  place: Nuremberg
+  year: 2025
+  at: [49.45, 11.08]
+  photo: germany-nuremberg.webp
+  alt: An old half-timbered house with a steep roof, in an old sepia photo
+
+- country: CZ
+  name: Czechia
+  native: Česko
+  place: Prague
+  year: 2026
+  at: [50.08, 14.43]
+  stamp_at: [60, 23.5]
+  photo: czechia.webp
+  alt: The twin spires of an old church at the end of a busy street
+
+- country: DE
+  name: Germany
+  native: Deutschland
+  place: Dresden
+  year: 2026
+  at: [51.05, 13.74]
+  photo: germany-dresden.webp
+  alt: A long stone bridge over a river, with church towers on the other side
+
+- country: PT
+  name: Portugal
+  native: Portugal
+  place: Porto and Lisbon
+  year: 2026
+  at: [38.72, -9.14]
+  also_at: [[41.15, -8.61]]
+  stamp_at: [36.5, -18.5]
+  photo: portugal.webp
+  alt: A yellow palace with a tower, arches and a red door
+
+- country: PL
+  name: Poland
+  native: Polska
+  place: Świnoujście
+  year: 2026
+  at: [53.91, 14.25]
+  stamp_at: [57.5, 37]
+  photo: poland.webp
+  alt: A white windmill by the sea at sunset, with people around it
+
+- country: DE
+  name: Germany
+  native: Deutschland
+  place: Munich
+  year: 2026
+  at: [48.14, 11.58]
+  photo: germany-munich.webp
+  alt: A glass building with cars parked on every floor
+
+- country: ES
+  name: Spain
+  native: España
+  place: Tenerife
+  year: 2026
+  at: [28.29, -16.63]
+  photo: spain-tenerife.webp
+  alt: Palm trees and a small harbour under a cloudy evening sky
+
+- country: AM
+  name: Armenia
+  native: Հայաստան
+  place: Yerevan
+  year: 2026
+  at: [40.18, 44.51]
+  stamp_at: [50, 46]
+  photo: armenia.webp
+  alt: A tall red tower of lights at night, with a big clock at its foot
+
+- country: NL
+  name: Netherlands
+  native: Nederland
+  place: Amsterdam
+  year: 2026
+  at: [52.37, 4.9]
+  photo: netherlands-2.webp
+  alt: A canal lined with trees, with a domed church at the end

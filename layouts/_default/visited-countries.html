@@ -1,3 +1,132 @@
-{{ define "main" }}
-{{ .Content }}
-{{ end }}
+{{- define "main" }}
+{{- /* Stops come from data/visited_countries.yaml, the map from tools/world-map.mjs. */ -}}
+{{- $stops := slice }}
+{{- $codes := slice }}
+{{- $stamped := slice }}
+{{- /* Fixed tints (--tint-0 to 5), so that no two neighbours match. A country not listed gets one by its position. */ -}}
+{{- $tints := dict "IR" 0 "AE" 1 "DE" 2 "IT" 3 "AT" 4 "NL" 5 "FR" 0 "ES" 1 "PT" 2 "CZ" 3 "PL" 4 "AM" 5 }}
+{{- $xs := slice }}{{ $ys := slice }}
+{{- range $i, $s := site.Data.visited_countries }}
+  {{- $p := partial "map-point.html" $s.at }}
+  {{- $xs = $xs | append (index $p 0) }}{{ $ys = $ys | append (index $p 1) }}
+  {{- $small := "" }}{{ $big := "" }}
+  {{- with $s.photo }}
+    {{- $photo := resources.Get (printf "visited-countries/stamps/%s" .) }}
+    {{- if not $photo }}{{ errorf "visited_countries.yaml: photo %q of %s is not in assets/visited-countries/stamps/" . $s.name }}{{ end }}
+    {{- $small = $photo.Fill "176x220 webp q80" }}{{ $big = $photo.Fill "480x600 webp q82" }}
+  {{- end }}
+  {{- if not (in $codes $s.country) }}{{ $codes = $codes | append $s.country }}{{ end }}
+  {{- $tint := 0 }}{{ range $k, $c := $codes }}{{ if eq $c $s.country }}{{ $tint = cond (isset $tints $c) (index $tints $c) (mod $k 6) }}{{ end }}{{ end }}
+  {{- $lead := and $s.stamp_at $small (not (in $stamped $s.country)) }}
+  {{- if $lead }}{{ $stamped = $stamped | append $s.country }}{{ end }}
+  {{- $short := $s.name | replaceRE "^United Arab " "" }}
+  {{- /* Several places on one stamp are too long for the postmark, it then names the country. */ -}}
+  {{- with $s.place }}{{ if le (len .) 14 }}{{ $short = . }}{{ end }}{{ end }}
+  {{- $stops = $stops | append (dict "n" (add $i 1) "s" $s "x" (index $p 0) "y" (index $p 1)
+      "small" $small "big" $big "lead" $lead "tint" $tint "short" $short) }}
+{{- end }}
+{{- $count := len $codes }}
+
+{{- /* The opening view: every stop, with room around it for the stamps. */ -}}
+{{- $x0 := sub (math.Min $xs) 180 }}{{ $y0 := sub (math.Min $ys) 215 }}
+{{- $w := sub (add (math.Max $xs) 190) $x0 }}{{ $h := sub (add (math.Max $ys) 110) $y0 }}
+
+<div class="travels">
+  <header class="travels-head">
+    <h1>{{ .Title }}</h1>
+    <p>I once bought a travel book from the early 1900s at a flea market. Its owner had marked the journey on a map and put small stamps next to the places. This is my version of it: <strong>{{ $count }} countries</strong> so far, {{ math.Round (div (mul 100.0 $count) 193) }}% of the 193 members of the United Nations.</p>
+  </header>
+
+  <figure class="plate" id="map">
+    <div class="plate-views" role="group" aria-label="Map view" hidden>
+      <button type="button" data-view="{{ $x0 }} {{ $y0 }} {{ $w }} {{ $h }}" data-small="{{ sub (math.Min $xs) 70 }} {{ sub (math.Min $ys) 90 }} {{ add (sub (math.Max $xs) (math.Min $xs)) 190 }} {{ add (sub (math.Max $ys) (math.Min $ys)) 180 }}" data-name="places" aria-pressed="true">My places</button>
+      <button type="button" data-view="-2720 -1330 5440 2400" data-name="world" aria-pressed="false">World</button>
+    </div>
+    <svg class="atlas" viewBox="{{ $x0 }} {{ $y0 }} {{ $w }} {{ $h }}" data-show="places" role="group" aria-label="Map with {{ $count }} visited countries coloured and a red dot for each place. The same places are listed below the map.">
+      <style>
+        {{- range $i, $c := $codes }}#c-{{ $c }}{fill:var(--tint-{{ cond (isset $tints $c) (index $tints $c) (mod $i 6) }});cursor:pointer}{{ end -}}
+      </style>
+      <g class="lands" aria-hidden="true">{{ (resources.Get "visited-countries/world.svg").Content | safeHTML }}</g>
+      <g class="waters" aria-hidden="true">
+        {{- range slice (dict "t" "Atlantic Ocean" "at" (slice 43.6 -19.0)) }}
+        {{- $p := partial "map-point.html" .at }}<text x="{{ index $p 0 }}" y="{{ index $p 1 }}">{{ .t }}</text>
+        {{- end }}
+      </g>
+
+      <g class="leaders" aria-hidden="true">
+        {{- range $stops }}{{ if .lead }}{{ $p := partial "map-point.html" .s.stamp_at }}
+        <line x1="{{ .x }}" y1="{{ .y }}" x2="{{ index $p 0 }}" y2="{{ index $p 1 }}"/>
+        {{- end }}{{ end }}
+      </g>
+      <g class="stamps">
+        {{- range $i, $o := $stops }}{{ if .lead }}{{ $p := partial "map-point.html" .s.stamp_at }}
+        <a href="#stop-{{ $o.n }}" data-code="{{ $o.s.country }}" aria-label="{{ $o.s.name }}">
+          <g transform="translate({{ index $p 0 }} {{ index $p 1 }}) rotate({{ index (slice -4 3 -2 5 -3 2) (mod $i 6) }})">
+            <rect class="stamp-shadow" x="-47" y="-55" width="98" height="116"/>
+            <rect class="stamp-paper" x="-49" y="-58" width="98" height="116"/>
+            <image href="{{ $o.small.RelPermalink }}" x="-41" y="-50" width="82" height="84" preserveAspectRatio="xMidYMid slice"/>
+            <text y="50">{{ $o.s.name | replaceRE "^United Arab " "" }}</text>
+          </g>
+        </a>
+        {{- end }}{{ end }}
+      </g>
+      <g class="dots" aria-hidden="true">
+        {{- range $stops }}
+          {{- $m := printf "M%v %vh.01" .x .y }}
+          {{- range .s.also_at }}{{ $p := partial "map-point.html" . }}{{ $m = printf "%sM%v %vh.01" $m (index $p 0) (index $p 1) }}{{ end }}
+        <path d="{{ $m }}"/><path class="dot-core" d="{{ $m }}"/>
+        {{- end }}
+      </g>
+    </svg>
+    <figcaption id="map-caption" aria-live="polite">
+      <span class="hint">Choose a country to see where I was and when.</span>
+    </figcaption>
+  </figure>
+
+  <section class="album" aria-label="Timeline">
+    {{- /* Newest first, the data file is oldest first. */ -}}
+    {{- $year := "none" }}
+    {{- range collections.Reverse $stops }}
+    {{- $y := .s.year | default "Before 2024" }}
+    {{- if ne $y $year }}
+    {{- if ne $year "none" }}</ol></div>{{ end }}
+    <div class="album-year">
+      <h2>{{ $y }}</h2>
+      <ol>
+    {{- $year = $y }}
+    {{- end }}
+        <li{{ if .s.regions }} class="wide"{{ end }} id="stop-{{ .n }}" data-code="{{ .s.country }}" data-country="{{ .s.name }}" data-place="{{ .s.place }}" data-year="{{ .s.year }}">
+          <div class="stamp">
+            <div class="stamp-sheet">
+              {{- if .big }}
+              <img src="{{ .big.RelPermalink }}" width="480" height="600" alt="{{ .s.alt }}" loading="lazy" decoding="async">
+              {{- else }}
+              <div class="stamp-plain" style="background:var(--tint-{{ .tint }})" aria-hidden="true">{{ .s.place | default .s.name }}</div>
+              {{- end }}
+              <p><bdi>{{ .s.native }}</bdi>{{ with .s.year }}<span>{{ . }}</span>{{ end }}</p>
+            </div>
+            <svg class="postmark" viewBox="0 0 150 80" aria-hidden="true">
+              <circle cx="40" cy="40" r="36"/><circle cx="40" cy="40" r="23"/>
+              <path d="M80 22q9-7 18 0t18 0 18 0M83 34q9-7 18 0t18 0 18 0M83 46q9-7 18 0t18 0 18 0M80 58q9-7 18 0t18 0 18 0"/>
+              <path id="arc-{{ .n }}" d="M13.500 40a26.500 26.500 0 0 1 53 0" stroke="none"/>
+              <text><textPath href="#arc-{{ .n }}" startOffset="50%">{{ .short }}</textPath></text>
+              <text x="40" y="45" class="postmark-year">{{ .s.year | default "★" }}</text>
+            </svg>
+          </div>
+          <div class="stop-text">
+          <h3>{{ .s.place | default .s.name }}</h3>
+          {{- if .s.place }}<p class="stop-country">{{ .s.name }}</p>{{ end }}
+          {{- with .s.note }}<p class="stop-note">{{ . }}</p>{{ end }}
+          {{- if .s.regions }}
+          <p class="stop-regions"><strong>{{ .s.regions_title }}:</strong> {{ delimit .s.regions ", " " and " }}.</p>
+          {{- end }}
+          <a class="stop-map" href="#map" data-code="{{ .s.country }}" aria-label="Show {{ .s.name }} on the map">Show on map</a>
+          </div>
+        </li>
+    {{- end }}
+      </ol></div>
+  </section>
+
+  <p class="credits">Some pictures are stand-ins until I add my own, from <a href="https://commons.wikimedia.org/" rel="noopener">Wikimedia Commons</a> (public domain or CC0). Map: <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a>.</p>
+</div>
+{{- end }}

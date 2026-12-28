@@ -1,0 +1,12 @@
+{{- /* [latitude, longitude] -> [x, y] on assets/visited-countries/world.svg.
+       Equal Earth projection, scale 1000, centred on 11°E, as in tools/world-map.mjs. */ -}}
+{{- $lat := math.ToRadians (index . 0) -}}
+{{- $lon := math.ToRadians (sub (index . 1) 11.0) -}}
+{{- $m := div (math.Sqrt 3.0) 2.0 -}}
+{{- $t := math.Asin (mul $m (math.Sin $lat)) -}}
+{{- $t2 := mul $t $t -}}
+{{- $t6 := mul $t2 $t2 $t2 -}}
+{{- $dy := add 1.340264 (mul 3.0 -0.081106 $t2) (mul $t6 (add (mul 7.0 0.000893) (mul 9.0 0.003796 $t2))) -}}
+{{- $x := div (mul 1000.0 $lon (math.Cos $t)) (mul $m $dy) -}}
+{{- $y := mul -1000.0 $t (add 1.340264 (mul -0.081106 $t2) (mul $t6 (add 0.000893 (mul 0.003796 $t2)))) -}}
+{{- return slice (math.Round $x) (math.Round $y) -}}
