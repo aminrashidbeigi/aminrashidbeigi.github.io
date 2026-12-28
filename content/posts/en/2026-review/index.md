@@ -16,7 +16,7 @@ slug: "2026-in-review"
 topics:
 - year-in-review
 ---
-Last year, when I was thinking about my priorities for 2026, they were mostly about building a foundation in Germany and slowing other things down. However, the pace of change was so high that even with my main focus on this, I still did a lot professionally. I built a German learning app, hosted my first table talk at LeadDev, became a co-organizer of its Berlin meetups, and learned a new way of building software.
+Last year, when I was thinking about my priorities for 2026, they were mostly about building a foundation in Germany and slowing other things down. However, the pace of change was so high that even with my main focus on this, I still did a lot professionally. I built a German learning app, hosted my first table talk at LeadDev, became a co-organizer of its Berlin meetups, and adapted to the new way of building software.
 
 ## Work
 
